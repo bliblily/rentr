@@ -1,0 +1,21 @@
+abstract final class FirestorePaths {
+  static const users = 'users';
+  static const houses = 'houses';
+  static const rooms = 'rooms'; // subcollection of houses
+  static const applications = 'applications';
+  static const tenancies = 'tenancies';
+  static const payments = 'payments'; // manually encoded rent payments
+  static const maintenanceRequests = 'maintenanceRequests';
+  static const announcements = 'announcements';
+  static const inquiries = 'inquiries';
+  static const subscriptions = 'subscriptions'; // doc id = ownerId
+
+  static String user(String uid) => '$users/$uid';
+  static String house(String houseId) => '$houses/$houseId';
+  static String roomsOf(String houseId) => '$houses/$houseId/$rooms';
+  static String room(String houseId, String roomId) => '${roomsOf(houseId)}/$roomId';
+  static String subscription(String ownerId) => '$subscriptions/$ownerId';
+
+  /// Deterministic id so security rules can check a tenancy with exists().
+  static String tenancyId(String tenantId, String houseId) => '${tenantId}_$houseId';
+}
