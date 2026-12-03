@@ -89,4 +89,6 @@ dart pub global activate flutterfire_cli
 flutterfire configure
 ```
 
+`flutterfire configure` generates `lib/firebase_options.dart` and `android/app/google-services.json`. Both are **not committed** because they contain Firebase project identifiers and API keys; regenerate them with `flutterfire configure` after cloning. The app does not build until they exist. `firebase.json` keeps the project/app mapping, so configure picks it up.
+
 `env.json` is loaded at startup — either through `--dart-define-from-file=env.json` (included in the VS Code configs in `.vscode/launch.json` and the IntelliJ/Android Studio run config in `.idea/runConfigurations/main_dart.xml`) or from the bundled asset when the flag is missing. Changes take effect after a full stop/restart, not hot reload.
