@@ -1,0 +1,219 @@
+rules_version = '2';
+
+// Rentr security rules.
+//
+// Design notes:
+// - Owners are identified by a denormalized `ownerId` field on every document
+//   they own. This keeps queries (payments, applications, ...) from needing a
+//   get() per document, which Firestore limits to 20 per query.
+// - Rooms carry `ownerId` + `housePublished`, kept in sync by HouseRepository,
+//   because tenant Browse uses a collection-group query over all rooms.
+// - Admins (Firebase console) bypass these rules, e.g. for manual fixes.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function authed() {
+      return request.auth != null;
+    }
+
+    function uid() {
+      return request.auth.uid;
+    }
+
+    function housePath(houseId) {
+      return /databases/$(database)/documents/houses/$(houseId);
+    }
+
+    function isHouseOwner(houseId) {
+      return authed() && get(housePath(houseId)).data.ownerId == uid();
+    }
+
+    function houseOwnerId(houseId) {
+      return get(housePath(houseId)).data.ownerId;
+    }
+
+    // Tenancy document ids are deterministic: "<tenantId>_<houseId>".
+    function tenancyPath(houseId) {
+      return /databases/$(database)/documents/tenancies/$(uid() + '_' + houseId);
+    }
+
+    function isActiveTenant(houseId) {
+      return authed()
+        && exists(tenancyPath(houseId))
+        && get(tenancyPath(houseId)).data.status == 'active';
+    }
+
+    // ---------------------------------------------------------------- users
+    match /users/{userId} {
+      allow read: if authed() && uid() == userId;
+
+      allow create: if authed()
+        && uid() == userId
+        && request.resource.data.role in ['owner', 'tenant']
+        && request.resource.data.name is string
+        && request.resource.data.email is string
+        && request.resource.data.keys().hasOnly(
+             ['name', 'email', 'role', 'phone', 'photoUrl', 'createdAt']
+           );
+
+      // Role/email are immutable after sign-up.
+      allow update: if authed()
+        && uid() == userId
+        && !request.resource.data.diff(resource.data).affectedKeys()
+             .hasAny(['role', 'email', 'createdAt']);
+
+      allow delete: if false;
+    }
+
+    // --------------------------------------------------------------- houses
+    match /houses/{houseId} {
+      allow read: if authed() && (
+        resource.data.ownerId == uid()
+        || resource.data.isPublished == true
+        || isActiveTenant(houseId)
+      );
+
+      allow create: if authed() && request.resource.data.ownerId == uid();
+
+      allow update: if authed()
+        && resource.data.ownerId == uid()
+        && request.resource.data.ownerId == resource.data.ownerId;
+
+      allow delete: if authed() && resource.data.ownerId == uid();
+
+      match /rooms/{roomId} {
+        allow read: if authed() && (
+          resource.data.ownerId == uid()
+          || resource.data.housePublished == true
+          || isActiveTenant(houseId)
+        );
+
+        allow create: if authed()
+          && isHouseOwner(houseId)
+          && request.resource.data.ownerId == uid();
+
+        allow update: if authed()
+          && resource.data.ownerId == uid()
+          && request.resource.data.ownerId == resource.data.ownerId;
+
+        allow delete: if authed() && resource.data.ownerId == uid();
+      }
+    }
+
+    // --------------------------------------------------------- applications
+    match /applications/{applicationId} {
+      allow read: if authed() && (
+        resource.data.tenantId == uid() || resource.data.ownerId == uid()
+      );
+
+      allow create: if authed()
+        && request.resource.data.tenantId == uid()
+        && request.resource.data.status == 'applied'
+        && request.resource.data.ownerId == houseOwnerId(request.resource.data.houseId);
+
+      allow update: if authed() && (
+        resource.data.ownerId == uid()
+        || (resource.data.tenantId == uid()
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+            && request.resource.data.status == 'closed')
+      );
+
+      allow delete: if authed() && resource.data.ownerId == uid();
+    }
+
+    // ------------------------------------------------------------- tenancies
+    match /tenancies/{tenancyId} {
+      allow read: if authed() && (
+        resource.data.tenantId == uid() || resource.data.ownerId == uid()
+      );
+
+      allow create: if authed()
+        && isHouseOwner(request.resource.data.houseId)
+        && request.resource.data.ownerId == uid()
+        && tenancyId == request.resource.data.tenantId + '_' + request.resource.data.houseId;
+
+      allow update: if authed() && resource.data.ownerId == uid();
+
+      allow delete: if false;
+    }
+
+    // -------------------------------------------------------------- payments
+    match /payments/{paymentId} {
+      allow read: if authed() && (
+        resource.data.tenantId == uid() || resource.data.ownerId == uid()
+      );
+
+      allow create: if authed() && request.resource.data.ownerId == uid();
+
+      allow update: if authed()
+        && resource.data.ownerId == uid()
+        && request.resource.data.ownerId == resource.data.ownerId;
+
+      allow delete: if authed() && resource.data.ownerId == uid();
+    }
+
+    // --------------------------------------------------- maintenance requests
+    match /maintenanceRequests/{requestId} {
+      allow read: if authed() && (
+        resource.data.tenantId == uid() || resource.data.ownerId == uid()
+      );
+
+      allow create: if authed()
+        && request.resource.data.tenantId == uid()
+        && request.resource.data.status == 'open'
+        && isActiveTenant(request.resource.data.houseId)
+        && request.resource.data.ownerId == houseOwnerId(request.resource.data.houseId);
+
+      allow update: if authed() && resource.data.ownerId == uid();
+
+      allow delete: if authed() && resource.data.ownerId == uid();
+    }
+
+    // ---------------------------------------------------------- announcements
+    match /announcements/{announcementId} {
+      allow read: if authed() && (
+        resource.data.ownerId == uid() || isActiveTenant(resource.data.houseId)
+      );
+
+      allow create: if authed()
+        && isHouseOwner(request.resource.data.houseId)
+        && request.resource.data.ownerId == uid()
+        && request.resource.data.authorId == uid();
+
+      allow update: if false;
+
+      allow delete: if authed() && resource.data.ownerId == uid();
+    }
+
+    // -------------------------------------------------------------- inquiries
+    match /inquiries/{inquiryId} {
+      allow read: if authed() && (
+        resource.data.tenantId == uid() || resource.data.ownerId == uid()
+      );
+
+      allow create: if authed()
+        && request.resource.data.tenantId == uid()
+        && request.resource.data.isRead == false
+        && request.resource.data.ownerId == houseOwnerId(request.resource.data.houseId);
+
+      allow update: if authed() && resource.data.ownerId == uid();
+
+      allow delete: if authed() && resource.data.ownerId == uid();
+    }
+
+    // ---------------------------------------------------------- subscriptions
+    // Owners activate their own plan when they confirm it in the app (payment is
+    // settled with Rentr outside the app), so only a known plan can be selected.
+    match /subscriptions/{ownerId} {
+      allow read: if authed() && uid() == ownerId;
+
+      allow create, update: if authed()
+        && uid() == ownerId
+        && request.resource.data.status == 'active'
+        && request.resource.data.planId in ['basic', 'pro', 'unlimited']
+        && request.resource.data.validUntil is timestamp;
+
+      allow delete: if false;
+    }
+  }
+}

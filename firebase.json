@@ -1,0 +1,26 @@
+{
+  "firestore": {
+    "rules": "firebase/firestore.rules"
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "rentr-app-59470",
+          "appId": "1:650280059703:android:bd4ec71583199925f950b2",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "rentr-app-59470",
+          "configurations": {
+            "android": "1:650280059703:android:bd4ec71583199925f950b2",
+            "web": "1:650280059703:web:291eeab8caaf6d06f950b2",
+            "windows": "1:650280059703:web:2b3609fc4f8c3b92f950b2"
+          }
+        }
+      }
+    }
+  }
+}
