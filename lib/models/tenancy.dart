@@ -1,0 +1,71 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:rentr/core/core.dart';
+
+/// A confirmed tenant in a room. Document id: FirestorePaths.tenancyId(tenantId, houseId).
+class Tenancy {
+  const Tenancy({
+    required this.id,
+    required this.tenantId,
+    required this.tenantName,
+    required this.houseId,
+    required this.houseName,
+    required this.roomId,
+    required this.roomLabel,
+    required this.monthlyRate,
+    this.dueDay = 5,
+    this.depositAmount = 0,
+    this.moveInDate,
+    this.status = TenancyStatus.active,
+  });
+
+  final String id;
+  final String tenantId;
+  final String tenantName;
+  final String houseId;
+  final String houseName;
+  final String roomId;
+  final String roomLabel;
+
+  /// Rate agreed at move-in (kept even if the room rate changes later).
+  final num monthlyRate;
+
+  /// Day of the month rent is due (1 to 31).
+  final int dueDay;
+  final num depositAmount;
+  final DateTime? moveInDate;
+  final TenancyStatus status;
+
+  bool get isActive => status == TenancyStatus.active;
+
+  factory Tenancy.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
+    final m = doc.data() ?? const <String, dynamic>{};
+    return Tenancy(
+      id: doc.id,
+      tenantId: FirestoreConverters.string(m['tenantId']),
+      tenantName: FirestoreConverters.string(m['tenantName']),
+      houseId: FirestoreConverters.string(m['houseId']),
+      houseName: FirestoreConverters.string(m['houseName']),
+      roomId: FirestoreConverters.string(m['roomId']),
+      roomLabel: FirestoreConverters.string(m['roomLabel']),
+      monthlyRate: FirestoreConverters.number(m['monthlyRate']),
+      dueDay: FirestoreConverters.number(m['dueDay'], 5).toInt(),
+      depositAmount: FirestoreConverters.number(m['depositAmount']),
+      moveInDate: FirestoreConverters.date(m['moveInDate']),
+      status: TenancyStatus.fromValue(m['status'] as String?),
+    );
+  }
+
+  Map<String, dynamic> toMap() => {
+        'tenantId': tenantId,
+        'tenantName': tenantName,
+        'houseId': houseId,
+        'houseName': houseName,
+        'roomId': roomId,
+        'roomLabel': roomLabel,
+        'monthlyRate': monthlyRate,
+        'dueDay': dueDay,
+        'depositAmount': depositAmount,
+        'moveInDate': FirestoreConverters.timestamp(moveInDate),
+        'status': status.value,
+      };
+}
