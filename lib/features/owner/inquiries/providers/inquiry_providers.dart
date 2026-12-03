@@ -1,0 +1,2 @@
+// Inquiries stream
+// TODO: implement
