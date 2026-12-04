@@ -82,10 +82,15 @@ service cloud.firestore {
       allow delete: if authed() && resource.data.ownerId == uid();
 
       match /rooms/{roomId} {
+        // `housePublished` first so tenant queries (which filter on it) are
+        // allowed without a parent lookup for every result document.
+        // `isHouseOwner` is a constant check for this subcollection, so owners
+        // can list rooms of their own (including unpublished) houses.
         allow read: if authed() && (
-          resource.data.ownerId == uid()
-          || resource.data.housePublished == true
+          resource.data.housePublished == true
+          || isHouseOwner(houseId)
           || isActiveTenant(houseId)
+          || resource.data.ownerId == uid()
         );
 
         allow create: if authed()
@@ -98,6 +103,13 @@ service cloud.firestore {
 
         allow delete: if authed() && resource.data.ownerId == uid();
       }
+    }
+
+    // Tenant Browse queries vacant rooms across every house, so the `rooms`
+    // collection group needs its own read rule (fixed-path rules above do not
+    // apply to collection-group queries). Only published houses are exposed.
+    match /{path=**}/rooms/{roomId} {
+      allow read: if authed() && resource.data.housePublished == true;
     }
 
     // --------------------------------------------------------- applications
