@@ -11,6 +11,7 @@ export 'browse/screens/room_details_screen.dart';
 export 'browse/widgets/apply_room_sheet.dart';
 export 'inquiries/providers/inquiry_providers.dart';
 export 'inquiries/screens/send_inquiry_screen.dart';
+export 'inquiries/widgets/my_inquiries_section.dart';
 export 'maintenance/providers/request_providers.dart';
 export 'maintenance/screens/my_requests_screen.dart';
 export 'maintenance/screens/submit_request_screen.dart';
