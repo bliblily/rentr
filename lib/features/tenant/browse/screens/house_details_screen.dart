@@ -51,6 +51,12 @@ class _Body extends ConsumerWidget {
                 Text(house.address, style: AppTextStyles.caption),
                 const SizedBox(height: 16),
                 HouseInfoSection(house: house),
+                const SizedBox(height: 12),
+                SecondaryButton(
+                  label: 'Ask the owner a question',
+                  icon: Icons.question_answer_outlined,
+                  onPressed: () => context.push(RouteNames.guestInquiry(house.id)),
+                ),
                 const SizedBox(height: 24),
                 const SectionHeader(title: 'Available rooms'),
                 rooms.when(

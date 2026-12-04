@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rentr/app/theme/theme.dart';
 import 'package:rentr/shared/shared.dart';
 
+import '../../inquiries/widgets/my_inquiries_section.dart';
 import '../providers/application_providers.dart';
 import '../widgets/application_status_tile.dart';
 
@@ -43,6 +44,7 @@ class MyApplicationsScreen extends ConsumerWidget {
                   ],
                 ),
         ),
+        const MyInquiriesSection(),
       ],
     );
   }

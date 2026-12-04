@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:rentr/shared/shared.dart';
+import '../announcements/screens/announcements_screen.dart';
+import '../maintenance/screens/my_requests_screen.dart';
+import '../my_rental/screens/my_rental_screen.dart';
+import '../payments/screens/payments_screen.dart';
 
 /// Confirmed tenant: rental, payments, requests and announcements.
 class TenantShell extends StatefulWidget {
@@ -19,12 +23,11 @@ class _TenantShellState extends State<TenantShell> {
     AppNavItem(icon: Icons.campaign_outlined, label: 'News'),
   ];
 
-  // TODO phase 7: my rental, payments, requests, announcements
   static const _pages = [
-    ComingSoon('My rental'),
-    ComingSoon('Payments'),
-    ComingSoon('Maintenance requests'),
-    ComingSoon('Announcements'),
+    MyRentalScreen(), // was ComingSoon('My rental')
+    TenantPaymentsScreen(), // was ComingSoon('Payments')
+    MyRequestsScreen(), // was ComingSoon('Maintenance requests')
+    TenantAnnouncementsScreen(), // was ComingSoon('Announcements')
   ];
 
   @override

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rentr/app/router/route_names.dart';
 import 'package:rentr/app/theme/theme.dart';
 import 'package:rentr/core/core.dart';
 import 'package:rentr/models/models.dart';
@@ -117,6 +118,13 @@ class _Body extends ConsumerWidget {
                 ],
                 const SizedBox(height: 24),
                 PrimaryButton(label: label, loading: loading, onPressed: onPressed),
+                const SizedBox(height: 8),
+                SecondaryButton(
+                  label: 'Send inquiry',
+                  icon: Icons.question_answer_outlined,
+                  onPressed: () =>
+                      context.push(RouteNames.guestInquiry(house.id, roomId: room.id)),
+                ),
               ],
             ),
           ),
