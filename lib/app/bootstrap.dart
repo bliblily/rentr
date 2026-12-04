@@ -9,5 +9,5 @@ Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await CloudinaryConfig.load();
-  // TODO: notifications, local prefs
+  // TODO: initialize push notifications.
 }

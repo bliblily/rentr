@@ -11,7 +11,19 @@ abstract final class RouteGuards {
     RouteNames.forgotPassword,
   };
 
+  static const _sharedRoutes = {
+    RouteNames.profile,
+    RouteNames.settings,
+    RouteNames.help,
+  };
+
   static String? redirect(AppDestination destination, String location) {
+    final signedInWithProfile = destination == AppDestination.ownerNeedsPlan ||
+        destination == AppDestination.ownerHome ||
+        destination == AppDestination.tenantGuest ||
+        destination == AppDestination.tenantHome;
+    if (signedInWithProfile && _sharedRoutes.contains(location)) return null;
+
     switch (destination) {
       case AppDestination.loading:
         return location == RouteNames.splash ? null : RouteNames.splash;

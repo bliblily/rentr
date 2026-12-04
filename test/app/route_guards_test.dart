@@ -39,4 +39,17 @@ void main() {
     expect(go(AppDestination.tenantHome, RouteNames.guestHome), RouteNames.tenantHome);
     expect(go(AppDestination.tenantHome, '/tenant/payments'), isNull);
   });
+
+  test('profile, settings and help are open to every signed-in user', () {
+    for (final d in [
+      AppDestination.ownerNeedsPlan,
+      AppDestination.ownerHome,
+      AppDestination.tenantGuest,
+      AppDestination.tenantHome,
+    ]) {
+      expect(go(d, RouteNames.profile), isNull);
+      expect(go(d, RouteNames.settings), isNull);
+    }
+    expect(go(AppDestination.signedOut, RouteNames.profile), RouteNames.login);
+  });
 }

@@ -28,6 +28,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: RouteNames.roleSelection, builder: (_, __) => const RoleSelectionScreen()),
       GoRoute(path: RouteNames.ownerPaywall, builder: (_, __) => const OwnerSubscriptionScreen()),
       GoRoute(path: RouteNames.ownerHome, builder: (_, __) => const OwnerShell()),
+      // GoRoute(
+      //   path: RouteNames.ownerSubmitPayment,
+      //   builder: (_, state) => SubmitSubscriptionPaymentScreen(planId: state.uri.queryParameters['plan']),
+      // ),
       // 'new' must come before the :houseId pattern
       GoRoute(path: RouteNames.ownerHouseNew, builder: (_, __) => const HouseFormScreen()),
       GoRoute(
@@ -49,9 +53,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           roomId: state.pathParameters['roomId'],
         ),
       ),
-      // 'new' must come before the :tenancyId pattern
-      GoRoute(
-        path: RouteNames.ownerTenantNewPattern,
+            GoRoute(
+        path: RouteNames.ownerTenantAddPattern,
         builder: (_, state) =>
             AddExistingTenantScreen(houseId: state.pathParameters['houseId']!),
       ),
@@ -61,18 +64,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             OwnerTenantDetailScreen(tenancyId: state.pathParameters['tenancyId']!),
       ),
       GoRoute(path: RouteNames.guestHome, builder: (_, __) => const GuestShell()),
-      GoRoute(
-        path: RouteNames.guestHousePattern,
-        builder: (_, state) =>
-            TenantHouseDetailsScreen(houseId: state.pathParameters['houseId']!),
-      ),
-      GoRoute(
-        path: RouteNames.guestRoomPattern,
-        builder: (_, state) => TenantRoomDetailsScreen(
+      GoRoute(path: RouteNames.guestHousePattern, builder: (_, state) =>
+            TenantHouseDetailsScreen(houseId: state.pathParameters['houseId']!),),
+      GoRoute(path: RouteNames.guestRoomPattern,builder: (_, state) => TenantRoomDetailsScreen(
           houseId: state.pathParameters['houseId']!,
-          roomId: state.pathParameters['roomId']!,
-        ),
-      ),
+          roomId: state.pathParameters['roomId']!),),
       GoRoute(path: RouteNames.tenantHome, builder: (_, __) => const TenantShell()),
     ],
   );
