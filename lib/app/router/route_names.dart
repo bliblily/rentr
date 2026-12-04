@@ -27,8 +27,43 @@ abstract final class RouteNames {
   static const ownerTenantNewPattern = '/owner/houses/:houseId/tenants/new';
   static const ownerTenantPattern = '/owner/tenants/:tenancyId';
 
+  // Old name kept for compatibility; use [ownerTenantNewPattern].
+  static const ownerTenantAddPattern = ownerTenantNewPattern;
+
   static String ownerTenantAdd(String houseId) => '/owner/houses/$houseId/tenants/new';
   static String ownerTenant(String tenancyId) => '/owner/tenants/$tenancyId';
+
+  // Owner: rent
+  static const ownerRecordPaymentPattern = '/owner/rent/:tenancyId/:month';
+  static const ownerPaymentHistoryPattern = '/owner/houses/:houseId/payments';
+
+  static String ownerRecordPayment(String tenancyId, String month) =>
+      '/owner/rent/$tenancyId/$month';
+  static String ownerPaymentHistory(String houseId) => '/owner/houses/$houseId/payments';
+
+  // Owner: maintenance and announcements
+  static const ownerMaintenance = '/owner/maintenance';
+  static const ownerMaintenanceDetailPattern = '/owner/maintenance/:requestId';
+  static const ownerAnnouncements = '/owner/announcements';
+  static const ownerAnnouncementNew = '/owner/announcements/new';
+
+  static String ownerMaintenanceDetail(String requestId) => '/owner/maintenance/$requestId';
+
+  // Tenant: new maintenance request
+  static const tenantRequestNew = '/tenant/requests/new';
+
+  // Any signed-in user
+  static const profile = '/profile';
+  static const settings = '/settings';
+  static const help = '/help';
+
+  // Owner: inquiries
+  static const ownerInquiries = '/owner/inquiries';
+
+  // Guest: ask the owner a question (optional ?room=roomId)
+  static const guestInquiryPattern = '/guest/houses/:houseId/inquiry';
+  static String guestInquiry(String houseId, {String? roomId}) =>
+      '/guest/houses/$houseId/inquiry${roomId == null ? '' : '?room=$roomId'}';
 
   // Tenant/guest: browse a published house and its rooms
   static const guestHousePattern = '/guest/houses/:houseId';

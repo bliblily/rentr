@@ -4,6 +4,8 @@ abstract final class ImageUtils {
   static const int quality = 82;
   static const int maxHousePhotos = 6;
   static const int maxRoomPhotos = 4;
+  static const int maxRequestPhotos = 4;
+  static const int maxProofPhotos = 1;
 
   static String contentType(String path) {
     final lower = path.toLowerCase();

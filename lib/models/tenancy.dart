@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:rentr/core/core.dart';
 
+import 'payment_record.dart';
+
 /// A confirmed tenant in a room. Document id: FirestorePaths.tenancyId(tenantId, houseId).
 class Tenancy {
   const Tenancy({
@@ -36,6 +38,15 @@ class Tenancy {
   final TenancyStatus status;
 
   bool get isActive => status == TenancyStatus.active;
+
+  /// Payment status of [month] (any date inside it), given that month's record if one exists.
+  /// A tenant is not marked overdue in the month they move in.
+  PaymentStatus paymentStatusFor(DateTime month, PaymentRecord? record, DateTime now) {
+    if (record != null) return record.statusAt(now, dueDay);
+    final movedInThisMonth = moveInDate != null && moveInDate!.isSameMonth(month);
+    final isLate = !movedInThisMonth && now.isAfter(month.dueDate(dueDay));
+    return isLate ? PaymentStatus.overdue : PaymentStatus.unpaid;
+  }
 
   factory Tenancy.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     final m = doc.data() ?? const <String, dynamic>{};

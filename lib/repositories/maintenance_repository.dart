@@ -16,18 +16,26 @@ class MaintenanceRepository {
   Stream<List<MaintenanceRequest>> watchForTenant(String tenantId) =>
       _col.where('tenantId', isEqualTo: tenantId).snapshots().map(_newestFirst);
 
-  /// Returns the new request id. Upload photos first and pass the URLs in the model.
-  Future<String> create(MaintenanceRequest request) async {
+  /// Reserve an id before saving, so photos can be uploaded to this request's folder.
+  String newId() => _col.doc().id;
+
+  Stream<MaintenanceRequest?> watchRequest(String requestId) => _col
+      .doc(requestId)
+      .snapshots()
+      .map((d) => d.exists ? MaintenanceRequest.fromDoc(d) : null);
+
+  /// Saves a request whose id came from [newId]. Upload photos first and pass the URLs.
+  /// The owner id is stored here so security rules and owner queries can authorize it.
+  Future<void> create(MaintenanceRequest request) async {
     final house = await _db.collection(FirestorePaths.houses).doc(request.houseId).get();
     final ownerId = FirestoreConverters.string(house.data()?['ownerId']);
-    final ref = await _col.add({
+    await _col.doc(request.id).set({
       ...request.toMap(),
       'ownerId': ownerId,
       'status': RequestStatus.open.value,
       'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
     });
-    return ref.id;
   }
 
   Future<void> updateStatus(String requestId, RequestStatus status, {String? ownerNote}) =>

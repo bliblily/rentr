@@ -27,6 +27,13 @@ class InquiryRepository {
 
   Future<void> markRead(String inquiryId) => _col.doc(inquiryId).update({'isRead': true});
 
+  /// The owner answers an inquiry (this also marks it read).
+  Future<void> reply(String inquiryId, String text) => _col.doc(inquiryId).update({
+        'reply': text,
+        'repliedAt': FieldValue.serverTimestamp(),
+        'isRead': true,
+      });
+
   List<Inquiry> _newestFirst(QuerySnapshot<Map<String, dynamic>> s) =>
       FirestoreConverters.sortedByDate(s.docs.map(Inquiry.fromDoc), (i) => i.createdAt);
 }

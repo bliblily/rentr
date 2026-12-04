@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:rentr/core/core.dart';
 
 /// A tenant's question about a house or room, sent before applying.
+/// The owner can answer once ([reply]).
 class Inquiry {
   const Inquiry({
     required this.id,
@@ -13,6 +14,8 @@ class Inquiry {
     this.roomId,
     this.roomLabel,
     this.isRead = false,
+    this.reply,
+    this.repliedAt,
     this.createdAt,
   });
 
@@ -25,7 +28,11 @@ class Inquiry {
   final String tenantName;
   final String message;
   final bool isRead;
+  final String? reply;
+  final DateTime? repliedAt;
   final DateTime? createdAt;
+
+  bool get hasReply => reply != null && reply!.isNotEmpty;
 
   factory Inquiry.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     final m = doc.data() ?? const <String, dynamic>{};
@@ -39,10 +46,13 @@ class Inquiry {
       tenantName: FirestoreConverters.string(m['tenantName']),
       message: FirestoreConverters.string(m['message']),
       isRead: m['isRead'] as bool? ?? false,
+      reply: m['reply'] as String?,
+      repliedAt: FirestoreConverters.date(m['repliedAt']),
       createdAt: FirestoreConverters.date(m['createdAt']),
     );
   }
 
+  /// Fields the tenant writes. The reply is written by the repository.
   Map<String, dynamic> toMap() => {
         'houseId': houseId,
         'houseName': houseName,

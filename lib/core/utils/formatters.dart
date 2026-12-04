@@ -15,4 +15,12 @@ abstract final class Formatters {
 
   /// Plural helper: count(1, 'room') -> "1 room", count(3, 'room') -> "3 rooms".
   static String count(int n, String noun) => '$n ${n == 1 ? noun : '${noun}s'}';
+
+  /// "2026-11" -> "November 2026" (returns the input if it is not a month key).
+  static String monthKeyLabel(String key) {
+    final parts = key.split('-');
+    final y = parts.length == 2 ? int.tryParse(parts[0]) : null;
+    final m = parts.length == 2 ? int.tryParse(parts[1]) : null;
+    return (y == null || m == null) ? key : DateTime(y, m).monthLabel;
+  }
 }
