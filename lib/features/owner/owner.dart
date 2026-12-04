@@ -19,6 +19,8 @@ export 'maintenance/providers/maintenance_providers.dart';
 export 'maintenance/screens/maintenance_detail_screen.dart';
 export 'maintenance/screens/maintenance_list_screen.dart';
 export 'maintenance/widgets/maintenance_tile.dart';
+export 'more/screens/more_screen.dart';
+export 'rentals/providers/rental_controller.dart';
 export 'rentals/providers/rental_providers.dart';
 export 'rentals/screens/payment_history_screen.dart';
 export 'rentals/screens/record_payment_screen.dart';
