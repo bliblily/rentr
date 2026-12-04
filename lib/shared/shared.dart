@@ -5,6 +5,7 @@ export 'screens/settings_screen.dart';
 export 'widgets/buttons/primary_button.dart';
 export 'widgets/buttons/secondary_button.dart';
 export 'widgets/buttons/text_link_button.dart';
+export 'widgets/cards/announcement_card.dart';
 export 'widgets/cards/app_card.dart';
 export 'widgets/cards/hero_summary_card.dart';
 export 'widgets/cards/info_list_tile.dart';

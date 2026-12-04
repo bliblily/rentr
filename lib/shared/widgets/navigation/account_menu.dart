@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:rentr/core/core.dart';
+import 'package:go_router/go_router.dart';
+import 'package:rentr/app/router/route_names.dart';
 import 'package:rentr/auth/controllers/auth_controller.dart';
 import 'package:rentr/providers/providers.dart';
 
@@ -23,10 +24,11 @@ class AccountMenu extends ConsumerWidget {
       onSelected: (action) async {
         switch (action) {
           case AvatarMenuAction.profile:
+            context.push(RouteNames.profile);
           case AvatarMenuAction.settings:
+            context.push(RouteNames.settings);
           case AvatarMenuAction.help:
-            // TODO phase 7: open shared/screens (profile, settings, help)
-            context.showSuccess('Coming soon');
+            context.push(RouteNames.help);
           case AvatarMenuAction.logout:
             final confirmed = await ConfirmDialog.show(
               context,
