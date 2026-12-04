@@ -58,11 +58,9 @@ final dashboardStatsProvider = Provider.autoDispose.family<AsyncValue<DashboardS
 
   final expected = tenancyList.fold<num>(0, (sum, t) => sum + t.monthlyRate);
   final collected = thisMonth.values.fold<num>(0, (sum, p) => sum + p.amountPaid);
-  final overdue = tenancyList.where((t) {
-    final record = thisMonth[t.id];
-    final settled = record != null && record.status == PaymentStatus.paid;
-    return !settled && now.isAfter(now.dueDate(t.dueDay));
-  }).length;
+  final overdue = tenancyList
+      .where((t) => t.paymentStatusFor(now, thisMonth[t.id], now) == PaymentStatus.overdue)
+      .length;
   final roomList = rooms.valueOrNull!;
 
   return AsyncData(DashboardStats(

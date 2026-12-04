@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rentr/app/theme/theme.dart';
-import 'package:rentr/core/core.dart';
-import 'package:rentr/models/models.dart';
 import 'package:rentr/providers/providers.dart';
 import 'package:rentr/shared/shared.dart';
 import '../../boarding_houses/widgets/house_menu.dart';

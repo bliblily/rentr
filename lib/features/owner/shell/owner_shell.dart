@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rentr/shared/shared.dart';
 import '../dashboard/screens/owner_dashboard_screen.dart';
+import '../rentals/screens/rental_monitoring_screen.dart';
 import '../rooms/screens/rooms_screen.dart';
 import 'owner_tab_provider.dart';
 import '../tenants/screens/tenants_screen.dart';
@@ -18,12 +19,11 @@ class OwnerShell extends ConsumerWidget {
     AppNavItem(icon: Icons.more_horiz_rounded, label: 'More'),
   ];
 
-  // TODO phase 5+: tenants, rentals, more (maintenance, announcements, inquiries)
   static const _pages = [
     OwnerDashboardScreen(),
     OwnerRoomsScreen(),
     OwnerTenantsScreen(),
-    ComingSoon('Rental monitoring'),
+    OwnerRentalMonitoringScreen(),
     ComingSoon('Maintenance, announcements, inquiries'),
   ];
 
