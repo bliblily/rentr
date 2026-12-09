@@ -17,13 +17,19 @@ class MyRentalScreen extends ConsumerWidget {
     final house = ref.watch(myRentalHouseProvider).valueOrNull;
 
     if (tenancy == null) {
-      return const EmptyState(title: 'No active rental', icon: Icons.home_outlined);
+      return const EmptyState(
+        title: 'No active rental',
+        icon: Icons.home_outlined,
+      );
     }
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(22, 8, 22, 24),
       children: [
-        Text('My rental', style: AppTextStyles.screenTitle.copyWith(fontSize: 24)),
+        Text(
+          'My rental',
+          style: AppTextStyles.screenTitle.copyWith(fontSize: 24),
+        ),
         const SizedBox(height: 16),
         HouseImageCard(
           title: tenancy.houseName,
@@ -37,7 +43,12 @@ class MyRentalScreen extends ConsumerWidget {
             children: [
               _Row('Room', tenancy.roomLabel),
               _Row('Monthly rent', tenancy.monthlyRate.peso),
-              _Row('Rent due', 'Day ${tenancy.dueDay} of the month'),
+              _Row('Monthly due day', 'Day ${tenancy.dueDay}'),
+              if (tenancy.moveInDate != null)
+                _Row(
+                  'First rent due',
+                  tenancy.dueDateFor(tenancy.moveInDate!).shortDate,
+                ),
               _Row('Deposit', tenancy.depositAmount.peso),
               _Row('Move-in', tenancy.moveInDate?.shortDate ?? '-'),
             ],

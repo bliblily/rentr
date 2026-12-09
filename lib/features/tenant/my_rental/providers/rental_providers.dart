@@ -8,3 +8,12 @@ final myRentalHouseProvider = StreamProvider.autoDispose<BoardingHouse?>((ref) {
   if (tenancy == null) return Stream.value(null);
   return ref.watch(houseRepositoryProvider).watchHouse(tenancy.houseId);
 });
+
+/// The room the tenant lives in, including its utility-included amenities.
+final myRentalRoomProvider = StreamProvider.autoDispose<Room?>((ref) {
+  final tenancy = ref.watch(activeTenancyProvider).valueOrNull;
+  if (tenancy == null) return Stream.value(null);
+  return ref
+      .watch(roomRepositoryProvider)
+      .watchRoom(tenancy.houseId, tenancy.roomId);
+});

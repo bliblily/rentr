@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/widgets.dart';
 
@@ -9,5 +11,9 @@ Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await CloudinaryConfig.load();
-  // TODO: initialize push notifications.
+  unawaited(
+    NotificationService.initialize().catchError((Object error, StackTrace _) {
+      debugPrint('Could not initialize push notifications: $error');
+    }),
+  );
 }

@@ -15,6 +15,7 @@ abstract final class RouteGuards {
     RouteNames.profile,
     RouteNames.settings,
     RouteNames.help,
+    RouteNames.notifications,
   };
 
   static String? redirect(AppDestination destination, String location) {

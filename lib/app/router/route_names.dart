@@ -9,6 +9,15 @@ abstract final class RouteNames {
   static const ownerHome = '/owner';
   static const guestHome = '/guest';
   static const tenantHome = '/tenant';
+  static const notifications = '/notifications';
+  static const ownerMessages = '/owner/messages';
+  static const ownerMessagesPattern = '/owner/messages/:tenancyId';
+  static const tenantMessages = '/tenant/messages';
+  static const tenantMessagesPattern = '/tenant/messages/:tenancyId';
+  static const tenantPayments = '/tenant/payments';
+  static const tenantRequests = '/tenant/requests';
+  static const tenantAnnouncements = '/tenant/announcements';
+  static const tenantApplications = '/tenant/applications';
 
   // Owner: boarding houses and rooms
   static const ownerHouseNew = '/owner/houses/new';
@@ -32,13 +41,20 @@ abstract final class RouteNames {
 
   static String ownerTenantAdd(String houseId) => '/owner/houses/$houseId/tenants/new';
   static String ownerTenant(String tenancyId) => '/owner/tenants/$tenancyId';
+  static String ownerTenancyMessages(String tenancyId) =>
+      '/owner/messages/$tenancyId';
+  static String tenantTenancyMessages(String tenancyId) =>
+      '/tenant/messages/$tenancyId';
 
   // Owner: rent
   static const ownerRecordPaymentPattern = '/owner/rent/:tenancyId/:month';
+  static const ownerUpdateDuesPattern = '/owner/rent/:tenancyId/:month/dues';
   static const ownerPaymentHistoryPattern = '/owner/houses/:houseId/payments';
 
   static String ownerRecordPayment(String tenancyId, String month) =>
       '/owner/rent/$tenancyId/$month';
+  static String ownerUpdateDues(String tenancyId, String month) =>
+      '/owner/rent/$tenancyId/$month/dues';
   static String ownerPaymentHistory(String houseId) => '/owner/houses/$houseId/payments';
 
   // Owner: maintenance and announcements

@@ -52,6 +52,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: RouteNames.ownerHome,
         builder: (_, __) => const OwnerShell(),
       ),
+      GoRoute(
+        path: RouteNames.ownerMessages,
+        builder: (_, __) => const MessagesInboxScreen(),
+      ),
+      GoRoute(
+        path: RouteNames.ownerMessagesPattern,
+        builder: (_, state) => TenancyMessagesScreen(
+          tenancyId: state.pathParameters['tenancyId']!,
+        ),
+      ),
       // 'new' must come before the :houseId pattern
       GoRoute(
         path: RouteNames.ownerHouseNew,
@@ -93,6 +103,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: RouteNames.ownerRecordPaymentPattern,
         builder: (_, state) => RecordPaymentScreen(
+          tenancyId: state.pathParameters['tenancyId']!,
+          month: state.pathParameters['month']!,
+        ),
+      ),
+      GoRoute(
+        path: RouteNames.ownerUpdateDuesPattern,
+        builder: (_, state) => UpdateDuesScreen(
           tenancyId: state.pathParameters['tenancyId']!,
           month: state.pathParameters['month']!,
         ),
@@ -153,6 +170,32 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, __) => const TenantShell(),
       ),
       GoRoute(
+        path: RouteNames.tenantMessages,
+        builder: (_, __) => const TenantMessagesScreen(),
+      ),
+      GoRoute(
+        path: RouteNames.tenantMessagesPattern,
+        builder: (_, state) => TenancyMessagesScreen(
+          tenancyId: state.pathParameters['tenancyId']!,
+        ),
+      ),
+      GoRoute(
+        path: RouteNames.tenantPayments,
+        builder: (_, __) => const TenantPaymentsScreen(),
+      ),
+      GoRoute(
+        path: RouteNames.tenantRequests,
+        builder: (_, __) => const MyRequestsScreen(),
+      ),
+      GoRoute(
+        path: RouteNames.tenantAnnouncements,
+        builder: (_, __) => const TenantAnnouncementsScreen(),
+      ),
+      GoRoute(
+        path: RouteNames.tenantApplications,
+        builder: (_, __) => const MyApplicationsScreen(),
+      ),
+      GoRoute(
         path: RouteNames.profile,
         builder: (_, __) => const ProfileScreen(),
       ),
@@ -163,6 +206,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: RouteNames.help,
         builder: (_, __) => const HelpSupportScreen(),
+      ),
+      GoRoute(
+        path: RouteNames.notifications,
+        builder: (_, __) => const NotificationsScreen(),
       ),
       GoRoute(
         path: RouteNames.ownerInquiries,

@@ -73,6 +73,7 @@ class AuthController extends AsyncNotifier<void> {
   Future<bool> sendPasswordReset(String email) => _run(() => _repo.sendPasswordReset(email));
 
   Future<void> signOut() async {
+    await NotificationService.unregisterCurrentUser();
     await ref.read(socialSignInServiceProvider).signOut();
     await _repo.signOut();
     ref.read(selectedHouseIdProvider.notifier).state = null;

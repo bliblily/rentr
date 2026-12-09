@@ -6,11 +6,11 @@ import '../providers/payment_providers.dart';
 
 /// Current month's balance, plus any unpaid amount from earlier months.
 class BalanceCard extends StatelessWidget {
-  const BalanceCard({super.key, required this.lines, required this.dueDay});
+  const BalanceCard({super.key, required this.lines, required this.dueDate});
 
   /// Newest first; the first line is the current month.
   final List<LedgerLine> lines;
-  final int dueDay;
+  final DateTime dueDate;
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +19,7 @@ class BalanceCard extends StatelessWidget {
     final settled = current.balance <= 0;
 
     final footer = [
-      'Monthly rent ${current.due.peso} · due ${current.monthStart.dueDate(dueDay).shortDate}',
+      'Monthly charges ${current.due.peso} · due ${dueDate.shortDate}',
       if (earlier > 0) 'Plus ${earlier.peso} unpaid from earlier months',
     ].join('\n');
 

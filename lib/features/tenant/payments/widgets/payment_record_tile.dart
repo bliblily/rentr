@@ -17,6 +17,10 @@ class PaymentRecordTile extends StatelessWidget {
         ? '${line.due.peso} due'
         : [
             '${line.paid.peso} of ${line.due.peso}',
+            if (record.waterBill > 0) 'Water ${record.waterBill.peso}',
+            if (record.electricityBill > 0)
+              'Electricity ${record.electricityBill.peso}',
+            if (record.otherDues > 0) 'Other dues ${record.otherDues.peso}',
             if (record.method != null) record.method!.label,
             if (record.paidDate != null) record.paidDate!.shortDate,
           ].join(' · ');
