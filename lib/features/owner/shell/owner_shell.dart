@@ -4,6 +4,7 @@ import 'package:rentr/shared/shared.dart';
 import '../dashboard/screens/owner_dashboard_screen.dart';
 import '../rentals/screens/rental_monitoring_screen.dart';
 import '../rooms/screens/rooms_screen.dart';
+import '../more/screens/more_screen.dart';
 import 'owner_tab_provider.dart';
 import '../tenants/screens/tenants_screen.dart';
 
@@ -24,7 +25,7 @@ class OwnerShell extends ConsumerWidget {
     OwnerRoomsScreen(),
     OwnerTenantsScreen(),
     OwnerRentalMonitoringScreen(),
-    ComingSoon('Maintenance, announcements, inquiries'),
+    OwnerMoreScreen(),
   ];
 
   @override

@@ -17,11 +17,19 @@ class OwnerTenantDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ref.watch(tenancyByIdProvider(tenancyId)).when(
+    return ref
+        .watch(tenancyByIdProvider(tenancyId))
+        .when(
           loading: () => const Scaffold(body: LoadingView()),
-          error: (e, _) => Scaffold(appBar: AppBar(), body: ErrorView(error: e)),
+          error: (e, _) => Scaffold(
+            appBar: AppBar(),
+            body: ErrorView(error: e),
+          ),
           data: (tenancy) => tenancy == null
-              ? Scaffold(appBar: AppBar(), body: const EmptyState(title: 'Tenant not found'))
+              ? Scaffold(
+                  appBar: AppBar(),
+                  body: const EmptyState(title: 'Tenant not found'),
+                )
               : _Body(tenancy: tenancy),
         );
   }
@@ -37,7 +45,11 @@ class _Body extends ConsumerWidget {
       context,
       title: tenancy.tenantName,
       actions: const [
-        SheetAction(label: 'Edit terms', value: 'edit', icon: Icons.edit_outlined),
+        SheetAction(
+          label: 'Edit terms',
+          value: 'edit',
+          icon: Icons.edit_outlined,
+        ),
         SheetAction(
           label: 'End tenancy',
           value: 'end',
@@ -62,7 +74,9 @@ class _Body extends ConsumerWidget {
       if (terms == null || !context.mounted) return;
       final ok = await controller.updateTerms(tenancy.id, terms);
       if (!context.mounted) return;
-      ok ? context.showSuccess('Terms updated') : context.showError(controller.errorMessage);
+      ok
+          ? context.showSuccess('Terms updated')
+          : context.showError(controller.errorMessage);
       return;
     }
 
@@ -134,7 +148,12 @@ class _Body extends ConsumerWidget {
             child: Column(
               children: [
                 _Row('Monthly rent', tenancy.monthlyRate.peso),
-                _Row('Rent due', 'Day ${tenancy.dueDay} of the month'),
+                _Row('Monthly due day', 'Day ${tenancy.dueDay}'),
+                if (tenancy.moveInDate != null)
+                  _Row(
+                    'First rent due',
+                    tenancy.dueDateFor(tenancy.moveInDate!).shortDate,
+                  ),
                 _Row('Deposit', tenancy.depositAmount.peso),
                 _Row('Move-in', tenancy.moveInDate?.shortDate ?? '-'),
               ],
@@ -143,7 +162,10 @@ class _Body extends ConsumerWidget {
           const SizedBox(height: 24),
           const SectionHeader(title: 'Payment history'),
           payments.when(
-            loading: () => const Padding(padding: EdgeInsets.all(24), child: LoadingView()),
+            loading: () => const Padding(
+              padding: EdgeInsets.all(24),
+              child: LoadingView(),
+            ),
             error: (e, _) => ErrorView(error: e),
             data: (list) => list.isEmpty
                 ? const EmptyState(
@@ -158,8 +180,23 @@ class _Body extends ConsumerWidget {
                           padding: const EdgeInsets.only(bottom: 8),
                           child: InfoListTile(
                             title: _monthLabel(p.month),
-                            subtitle: '${p.amountPaid.peso} of ${p.amountDue.peso}',
-                            trailing: StatusBadge.payment(p.statusAt(now, tenancy.dueDay)),
+                            subtitle: [
+                              '${p.amountPaid.peso} of ${p.amountDue.peso}',
+                              if (p.waterBill > 0) 'Water ${p.waterBill.peso}',
+                              if (p.electricityBill > 0)
+                                'Electricity ${p.electricityBill.peso}',
+                              if (p.otherDues > 0)
+                                'Other dues ${p.otherDues.peso}',
+                            ].join(' · '),
+                            trailing: StatusBadge.payment(
+                              p.statusAt(
+                                now,
+                                tenancy.dueDay,
+                                dueDate: tenancy.dueDateFor(
+                                  _paymentMonth(p.month),
+                                ),
+                              ),
+                            ),
                           ),
                         ),
                     ],
@@ -176,6 +213,15 @@ class _Body extends ConsumerWidget {
     final y = parts.length == 2 ? int.tryParse(parts[0]) : null;
     final m = parts.length == 2 ? int.tryParse(parts[1]) : null;
     return (y == null || m == null) ? month : DateTime(y, m).monthLabel;
+  }
+
+  static DateTime _paymentMonth(String month) {
+    final parts = month.split('-');
+    final year = parts.length == 2 ? int.tryParse(parts[0]) : null;
+    final monthNumber = parts.length == 2 ? int.tryParse(parts[1]) : null;
+    return year == null || monthNumber == null
+        ? DateTime.now()
+        : DateTime(year, monthNumber);
   }
 }
 

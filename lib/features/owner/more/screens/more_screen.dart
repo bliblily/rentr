@@ -6,10 +6,12 @@ import 'package:rentr/app/theme/theme.dart';
 import 'package:rentr/providers/providers.dart';
 import 'package:rentr/shared/shared.dart';
 
+import '../../boarding_houses/widgets/house_menu.dart';
+import '../../boarding_houses/widgets/house_switcher.dart';
 import '../../dashboard/providers/dashboard_providers.dart';
 import '../../inquiries/providers/inquiry_providers.dart';
 
-/// Owner More tab: maintenance, announcements and (soon) inquiries.
+/// Owner More tab: maintenance, announcements and inquiries.
 class OwnerMoreScreen extends ConsumerWidget {
   const OwnerMoreScreen({super.key});
 
@@ -31,7 +33,20 @@ class OwnerMoreScreen extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(22, 8, 22, 24),
       children: [
         Text('More', style: AppTextStyles.screenTitle.copyWith(fontSize: 24)),
+        if (house != null) ...[
+          const SizedBox(height: 12),
+          const HouseSwitcher(),
+        ],
         const SizedBox(height: 16),
+        if (house == null)
+          EmptyState(
+            title: 'No boarding house yet',
+            message: 'Add a boarding house to manage maintenance, announcements and inquiries.',
+            icon: Icons.more_horiz_rounded,
+            actionLabel: 'Add boarding house',
+            onAction: () => openAddHouse(context, ref),
+          )
+        else ...[
         InfoListTile(
           title: 'Maintenance',
           subtitle: openCount > 0 ? '$openCount open' : 'No open requests',
@@ -55,6 +70,7 @@ class OwnerMoreScreen extends ConsumerWidget {
           trailing: const Icon(Icons.chevron_right_rounded),
           onTap: () => context.push(RouteNames.ownerInquiries),
         ),
+        ],
       ],
     );
   }

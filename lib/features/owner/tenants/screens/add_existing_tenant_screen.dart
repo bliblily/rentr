@@ -18,14 +18,15 @@ class AddExistingTenantScreen extends ConsumerStatefulWidget {
   final String houseId;
 
   @override
-  ConsumerState<AddExistingTenantScreen> createState() => _AddExistingTenantScreenState();
+  ConsumerState<AddExistingTenantScreen> createState() =>
+      _AddExistingTenantScreenState();
 }
 
-class _AddExistingTenantScreenState extends ConsumerState<AddExistingTenantScreen> {
+class _AddExistingTenantScreenState
+    extends ConsumerState<AddExistingTenantScreen> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
   final _rate = TextEditingController();
-  final _dueDay = TextEditingController(text: '5');
   final _deposit = TextEditingController(text: '0');
   DateTime _moveIn = DateTime.now();
   late final _moveInText = TextEditingController(text: _moveIn.shortDate);
@@ -33,7 +34,7 @@ class _AddExistingTenantScreenState extends ConsumerState<AddExistingTenantScree
 
   @override
   void dispose() {
-    for (final c in [_name, _rate, _dueDay, _deposit, _moveInText]) {
+    for (final c in [_name, _rate, _deposit, _moveInText]) {
       c.dispose();
     }
     super.dispose();
@@ -62,13 +63,15 @@ class _AddExistingTenantScreenState extends ConsumerState<AddExistingTenantScree
     final room = vacant.firstWhere((r) => r.id == _roomId);
     final deposit = _deposit.text.replaceAll(',', '').trim();
 
-    final ok = await ref.read(tenantsControllerProvider.notifier).addManualTenant(
+    final ok = await ref
+        .read(tenantsControllerProvider.notifier)
+        .addManualTenant(
           house: house,
           room: room,
           tenantName: _name.text.trim(),
           terms: TenancyTerms(
             monthlyRate: num.parse(_rate.text.replaceAll(',', '').trim()),
-            dueDay: int.parse(_dueDay.text.trim()),
+            dueDay: _moveIn.day,
             deposit: deposit.isEmpty ? 0 : num.parse(deposit),
             moveInDate: _moveIn,
           ),
@@ -99,7 +102,8 @@ class _AddExistingTenantScreenState extends ConsumerState<AddExistingTenantScree
             if (vacant.isEmpty) {
               return const EmptyState(
                 title: 'No vacant rooms',
-                message: 'Add a room, or end a tenancy, before adding a tenant.',
+                message:
+                    'Add a room, or end a tenancy, before adding a tenant.',
                 icon: Icons.meeting_room_outlined,
               );
             }
@@ -147,7 +151,9 @@ class _AddExistingTenantScreenState extends ConsumerState<AddExistingTenantScree
                 if (id == null) return;
                 setState(() {
                   _roomId = id;
-                  _rate.text = _plain(vacant.firstWhere((r) => r.id == id).monthlyRate);
+                  _rate.text = _plain(
+                    vacant.firstWhere((r) => r.id == id).monthlyRate,
+                  );
                 });
               },
             ),
@@ -155,39 +161,24 @@ class _AddExistingTenantScreenState extends ConsumerState<AddExistingTenantScree
             AppTextField(
               controller: _rate,
               label: 'Monthly rent (PHP)',
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               validator: (v) => Validators.positiveNumber(v, 'Rent'),
             ),
             gap,
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: AppTextField(
-                    controller: _dueDay,
-                    label: 'Due day of month',
-                    keyboardType: TextInputType.number,
-                    validator: (v) {
-                      final n = int.tryParse((v ?? '').trim());
-                      return (n == null || n < 1 || n > 31) ? 'Enter 1 to 31' : null;
-                    },
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: AppTextField(
-                    controller: _deposit,
-                    label: 'Deposit (PHP)',
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    validator: (v) {
-                      final t = (v ?? '').replaceAll(',', '').trim();
-                      if (t.isEmpty) return null;
-                      final n = num.tryParse(t);
-                      return (n == null || n < 0) ? 'Enter a valid amount' : null;
-                    },
-                  ),
-                ),
-              ],
+            AppTextField(
+              controller: _deposit,
+              label: 'Deposit (PHP)',
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              validator: (v) {
+                final t = (v ?? '').replaceAll(',', '').trim();
+                if (t.isEmpty) return null;
+                final n = num.tryParse(t);
+                return (n == null || n < 0) ? 'Enter a valid amount' : null;
+              },
             ),
             gap,
             AppTextField(
@@ -196,6 +187,13 @@ class _AddExistingTenantScreenState extends ConsumerState<AddExistingTenantScree
               readOnly: true,
               onTap: _pickDate,
               suffix: const Icon(Icons.calendar_today_outlined, size: 20),
+            ),
+            gap,
+            AppCard(
+              child: Text(
+                'First rent payment due ${DateTime(_moveIn.year, _moveIn.month + 1).dueDate(_moveIn.day).shortDate}',
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
             ),
             const SizedBox(height: 24),
             PrimaryButton(

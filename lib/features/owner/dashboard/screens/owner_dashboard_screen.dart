@@ -22,17 +22,36 @@ class OwnerDashboardScreen extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(22, 8, 22, 24),
       children: [
         Text('Hi, $firstName', style: AppTextStyles.screenTitle.copyWith(fontSize: 24)),
-        const SizedBox(height: 12),
+        const SizedBox(height: 3),
+        Text(
+          'Here’s what’s happening with your boarding houses today.',
+          style: AppTextStyles.caption.copyWith(fontSize: 14),
+        ),
+        const SizedBox(height: 14),
         if (selected != null) ...[
           const HouseSwitcher(),
           const SizedBox(height: 16),
           CollectionSummaryCard(houseId: selected.id),
           const SizedBox(height: 24),
         ],
-        SectionHeader(
-          title: 'My boarding houses',
-          actionLabel: '+ Add',
-          onAction: () => openAddHouse(context, ref),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'My Boarding Houses',
+                style: AppTextStyles.screenTitle.copyWith(fontSize: 20),
+              ),
+            ),
+            TextButton.icon(
+              onPressed: () => openAddHouse(context, ref),
+              icon: const Icon(Icons.add_rounded, size: 20),
+              label: const Text('Add'),
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.accent,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+              ),
+            ),
+          ],
         ),
         _PlanNote(houseCount: houses.valueOrNull?.length ?? 0),
         const SizedBox(height: 12),

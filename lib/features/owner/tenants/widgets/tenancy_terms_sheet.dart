@@ -24,7 +24,9 @@ abstract final class TenancyTermsSheet {
       showDragHandle: true,
       backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppSpacing.radiusXl)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppSpacing.radiusXl),
+        ),
       ),
       builder: (_) => _Sheet(
         title: title,
@@ -64,8 +66,12 @@ class _Sheet extends StatefulWidget {
 class _SheetState extends State<_Sheet> {
   final _formKey = GlobalKey<FormState>();
   late final _rate = TextEditingController(text: _plain(widget.defaultRate));
-  late final _dueDay = TextEditingController(text: '${widget.defaultDueDay}');
-  late final _deposit = TextEditingController(text: _plain(widget.defaultDeposit));
+  late final _dueDay = TextEditingController(
+    text: '${widget.askMoveInDate ? DateTime.now().day : widget.defaultDueDay}',
+  );
+  late final _deposit = TextEditingController(
+    text: _plain(widget.defaultDeposit),
+  );
   DateTime _moveIn = DateTime.now();
   late final _moveInText = TextEditingController(text: _moveIn.shortDate);
 
@@ -89,6 +95,7 @@ class _SheetState extends State<_Sheet> {
     setState(() {
       _moveIn = picked;
       _moveInText.text = picked.shortDate;
+      if (widget.askMoveInDate) _dueDay.text = '${picked.day}';
     });
   }
 
@@ -110,7 +117,12 @@ class _SheetState extends State<_Sheet> {
   Widget build(BuildContext context) {
     const gap = SizedBox(height: 14);
     return Padding(
-      padding: EdgeInsets.fromLTRB(22, 0, 22, 22 + MediaQuery.viewInsetsOf(context).bottom),
+      padding: EdgeInsets.fromLTRB(
+        22,
+        0,
+        22,
+        22 + MediaQuery.viewInsetsOf(context).bottom,
+      ),
       child: SingleChildScrollView(
         child: Form(
           key: _formKey,
@@ -123,40 +135,67 @@ class _SheetState extends State<_Sheet> {
               AppTextField(
                 controller: _rate,
                 label: 'Monthly rent (PHP)',
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 validator: (v) => Validators.positiveNumber(v, 'Rent'),
               ),
               gap,
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: AppTextField(
-                      controller: _dueDay,
-                      label: 'Due day of month',
-                      keyboardType: TextInputType.number,
-                      validator: (v) {
-                        final n = int.tryParse((v ?? '').trim());
-                        return (n == null || n < 1 || n > 31) ? 'Enter 1 to 31' : null;
-                      },
+              if (!widget.askMoveInDate)
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: AppTextField(
+                        controller: _dueDay,
+                        label: 'Due day of month',
+                        keyboardType: TextInputType.number,
+                        validator: (v) {
+                          final n = int.tryParse((v ?? '').trim());
+                          return (n == null || n < 1 || n > 31)
+                              ? 'Enter 1 to 31'
+                              : null;
+                        },
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: AppTextField(
-                      controller: _deposit,
-                      label: 'Deposit (PHP)',
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      validator: (v) {
-                        final t = (v ?? '').replaceAll(',', '').trim();
-                        if (t.isEmpty) return null;
-                        final n = num.tryParse(t);
-                        return (n == null || n < 0) ? 'Enter a valid amount' : null;
-                      },
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: AppTextField(
+                        controller: _deposit,
+                        label: 'Deposit (PHP)',
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        validator: (v) {
+                          final t = (v ?? '').replaceAll(',', '').trim();
+                          if (t.isEmpty) return null;
+                          final n = num.tryParse(t);
+                          return (n == null || n < 0)
+                              ? 'Enter a valid amount'
+                              : null;
+                        },
+                      ),
                     ),
+                  ],
+                ),
+              if (widget.askMoveInDate) ...[
+                gap,
+                AppTextField(
+                  controller: _deposit,
+                  label: 'Deposit (PHP)',
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
                   ),
-                ],
-              ),
+                  validator: (v) {
+                    final text = (v ?? '').replaceAll(',', '').trim();
+                    if (text.isEmpty) return null;
+                    final amount = num.tryParse(text);
+                    return amount == null || amount < 0
+                        ? 'Enter a valid amount'
+                        : null;
+                  },
+                ),
+              ],
               if (widget.askMoveInDate) ...[
                 gap,
                 AppTextField(
@@ -165,6 +204,13 @@ class _SheetState extends State<_Sheet> {
                   readOnly: true,
                   onTap: _pickDate,
                   suffix: const Icon(Icons.calendar_today_outlined, size: 20),
+                ),
+                gap,
+                AppCard(
+                  child: Text(
+                    'First rent payment due ${_firstDueDate(_moveIn).shortDate}',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
                 ),
               ],
               const SizedBox(height: 20),
@@ -175,4 +221,7 @@ class _SheetState extends State<_Sheet> {
       ),
     );
   }
+
+  DateTime _firstDueDate(DateTime moveIn) =>
+      DateTime(moveIn.year, moveIn.month + 1).dueDate(moveIn.day);
 }

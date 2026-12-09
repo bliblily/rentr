@@ -9,6 +9,8 @@ import 'package:rentr/shared/shared.dart';
 
 import '../../boarding_houses/widgets/house_menu.dart';
 import '../../boarding_houses/widgets/house_switcher.dart';
+import '../../tenants/providers/tenants_controller.dart';
+import '../../tenants/widgets/tenancy_terms_sheet.dart';
 import '../providers/rental_providers.dart';
 import '../widgets/rent_status_tile.dart';
 
@@ -76,9 +78,19 @@ class OwnerRentalMonitoringScreen extends ConsumerWidget {
                     padding: const EdgeInsets.only(bottom: 10),
                     child: RentStatusTile(
                       row: row,
-                      onTap: () => context.push(
-                        RouteNames.ownerRecordPayment(row.tenancy.id, month.monthKey),
+                      onUpdateDues: () => context.push(
+                        RouteNames.ownerUpdateDues(
+                          row.tenancy.id,
+                          month.monthKey,
+                        ),
                       ),
+                      onRecordPayment: () => context.push(
+                        RouteNames.ownerRecordPayment(
+                          row.tenancy.id,
+                          month.monthKey,
+                        ),
+                      ),
+                      onEditRent: () => _editTerms(context, ref, row),
                     ),
                   ),
             ],
@@ -86,6 +98,32 @@ class OwnerRentalMonitoringScreen extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  Future<void> _editTerms(
+    BuildContext context,
+    WidgetRef ref,
+    RentRow row,
+  ) async {
+    final tenancy = row.tenancy;
+    final terms = await TenancyTermsSheet.show(
+      context,
+      title: 'Edit tenancy terms',
+      confirmLabel: 'Save changes',
+      defaultRate: tenancy.monthlyRate,
+      defaultDueDay: tenancy.dueDay,
+      defaultDeposit: tenancy.depositAmount,
+      askMoveInDate: false,
+    );
+    if (terms == null || !context.mounted) return;
+    final controller = ref.read(tenantsControllerProvider.notifier);
+    final ok = await controller.updateTerms(tenancy.id, terms);
+    if (!context.mounted) return;
+    if (ok) {
+      context.showSuccess('Tenancy terms updated');
+    } else {
+      context.showError(controller.errorMessage);
+    }
   }
 }
 

@@ -30,28 +30,34 @@ class PaymentForm extends ConsumerStatefulWidget {
 
 class _PaymentFormState extends ConsumerState<PaymentForm> {
   final _formKey = GlobalKey<FormState>();
-  late final _due = TextEditingController(
-    text: _plain(widget.existing?.amountDue ?? widget.tenancy.monthlyRate),
-  );
   // New record: prefill the full amount, since the usual case is "paid in full".
   late final _paid = TextEditingController(
-    text: _plain(widget.existing?.amountPaid ?? widget.tenancy.monthlyRate),
+    text: _plain(
+      widget.existing?.amountPaid ??
+          (widget.existing?.amountDue ?? widget.tenancy.monthlyRate),
+    ),
   );
-  late final _reference = TextEditingController(text: widget.existing?.referenceNo);
+  late final _reference = TextEditingController(
+    text: widget.existing?.referenceNo,
+  );
   late final _notes = TextEditingController(text: widget.existing?.notes);
   late DateTime _date = widget.existing?.paidDate ?? DateTime.now();
   late final _dateText = TextEditingController(text: _date.shortDate);
   late PaymentMethod _method = widget.existing?.method ?? PaymentMethod.cash;
   late List<PhotoItem> _receipt = [
-    if (widget.existing?.receiptUrl != null) PhotoItem.network(widget.existing!.receiptUrl!),
+    if (widget.existing?.receiptUrl != null)
+      PhotoItem.network(widget.existing!.receiptUrl!),
   ];
 
   static String _plain(num n) => n % 1 == 0 ? '${n.toInt()}' : '$n';
   static num? _parse(String s) => num.tryParse(s.replaceAll(',', '').trim());
 
+  num get _totalDue =>
+      widget.existing?.amountDue ?? widget.tenancy.monthlyRate;
+
   @override
   void dispose() {
-    for (final c in [_due, _paid, _reference, _notes, _dateText]) {
+    for (final c in [_paid, _reference, _notes, _dateText]) {
       c.dispose();
     }
     super.dispose();
@@ -77,13 +83,18 @@ class _PaymentFormState extends ConsumerState<PaymentForm> {
     if (!_formKey.currentState!.validate()) return;
     final reference = _reference.text.trim();
     final notes = _notes.text.trim();
-
-    final ok = await ref.read(rentalControllerProvider.notifier).recordPayment(
+    final ok = await ref
+        .read(rentalControllerProvider.notifier)
+        .recordPayment(
           RecordPaymentDraft(
             tenancy: widget.tenancy,
             month: widget.month,
-            amountDue: _parse(_due.text)!,
+            amountDue: _totalDue,
             amountPaid: _parse(_paid.text)!,
+            createdAt: widget.existing?.createdAt,
+            waterBill: widget.existing?.waterBill ?? 0,
+            electricityBill: widget.existing?.electricityBill ?? 0,
+            otherDues: widget.existing?.otherDues ?? 0,
             method: _method,
             referenceNo: reference.isEmpty ? null : reference,
             paidDate: _date,
@@ -126,9 +137,8 @@ class _PaymentFormState extends ConsumerState<PaymentForm> {
     final t = widget.tenancy;
     const gap = SizedBox(height: 14);
 
-    final due = _parse(_due.text) ?? 0;
     final paid = _parse(_paid.text) ?? 0;
-    final status = PaymentRecord.statusFor(due, paid);
+    final status = PaymentRecord.statusFor(_totalDue, paid);
 
     return Scaffold(
       appBar: AppBar(
@@ -156,7 +166,10 @@ class _PaymentFormState extends ConsumerState<PaymentForm> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(t.tenantName, style: const TextStyle(fontWeight: FontWeight.w600)),
+                        Text(
+                          t.tenantName,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
                         Text(
                           '${t.roomLabel} · ${Formatters.monthKeyLabel(widget.month)}',
                           style: AppTextStyles.caption,
@@ -168,20 +181,39 @@ class _PaymentFormState extends ConsumerState<PaymentForm> {
                 ],
               ),
               const SizedBox(height: 20),
-              AppTextField(
-                controller: _due,
-                label: 'Amount due (PHP)',
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                onChanged: (_) => setState(() {}),
-                validator: (v) => Validators.positiveNumber(v, 'Amount due'),
+              AppCard(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('Monthly rent'),
+                    Text(
+                      t.monthlyRate.peso,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+              ),
+              gap,
+              AppCard(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('Total amount due'),
+                    Text(
+                      _totalDue.peso,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ],
+                ),
               ),
               gap,
               AppTextField(
                 controller: _paid,
                 label: 'Total paid so far (PHP)',
                 hint: '0 if nothing was paid',
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                onChanged: (_) => setState(() {}),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 validator: (v) {
                   final n = _parse(v ?? '');
                   return (n == null || n < 0) ? 'Enter 0 or more' : null;
@@ -219,7 +251,10 @@ class _PaymentFormState extends ConsumerState<PaymentForm> {
               ),
               const SizedBox(height: 20),
               const SectionHeader(title: 'Receipt photo'),
-              Text('Optional. A photo of the receipt or transfer.', style: AppTextStyles.caption),
+              Text(
+                'Optional. A photo of the receipt or transfer.',
+                style: AppTextStyles.caption,
+              ),
               const SizedBox(height: 12),
               PhotoPickerGrid(
                 items: _receipt,
@@ -227,7 +262,11 @@ class _PaymentFormState extends ConsumerState<PaymentForm> {
                 onChanged: (v) => setState(() => _receipt = v),
               ),
               const SizedBox(height: 24),
-              PrimaryButton(label: 'Save payment', loading: loading, onPressed: _save),
+              PrimaryButton(
+                label: 'Save payment',
+                loading: loading,
+                onPressed: _save,
+              ),
             ],
           ),
         ),

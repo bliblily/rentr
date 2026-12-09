@@ -37,6 +37,10 @@ class OwnerPaymentHistoryScreen extends ConsumerWidget {
                             subtitle: [
                               Formatters.monthKeyLabel(p.month),
                               '${p.amountPaid.peso} of ${p.amountDue.peso}',
+                              if (p.waterBill > 0) 'Water ${p.waterBill.peso}',
+                              if (p.electricityBill > 0)
+                                'Electricity ${p.electricityBill.peso}',
+                              if (p.otherDues > 0) 'Other dues ${p.otherDues.peso}',
                               if (p.method != null) p.method!.label,
                             ].join(' · '),
                             trailing: StatusBadge.payment(p.status),
