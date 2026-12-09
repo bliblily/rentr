@@ -5,6 +5,7 @@ export 'auth_repository.dart';
 export 'house_repository.dart';
 export 'inquiry_repository.dart';
 export 'maintenance_repository.dart';
+export 'notification_repository.dart';
 export 'payment_repository.dart';
 export 'room_repository.dart';
 export 'subscription_repository.dart';

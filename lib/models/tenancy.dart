@@ -14,6 +14,7 @@ class Tenancy {
     required this.roomId,
     required this.roomLabel,
     required this.monthlyRate,
+    this.ownerId = '',
     this.dueDay = 5,
     this.depositAmount = 0,
     this.moveInDate,
@@ -27,6 +28,7 @@ class Tenancy {
   final String houseName;
   final String roomId;
   final String roomLabel;
+  final String ownerId;
 
   /// Rate agreed at move-in (kept even if the room rate changes later).
   final num monthlyRate;
@@ -39,12 +41,20 @@ class Tenancy {
 
   bool get isActive => status == TenancyStatus.active;
 
+  /// Due date for the billing month: one month after its start, on the move-in day.
+  DateTime dueDateFor(DateTime month) =>
+      DateTime(month.year, month.month + 1).dueDate(dueDay);
+
   /// Payment status of [month] (any date inside it), given that month's record if one exists.
-  /// A tenant is not marked overdue in the month they move in.
-  PaymentStatus paymentStatusFor(DateTime month, PaymentRecord? record, DateTime now) {
-    if (record != null) return record.statusAt(now, dueDay);
-    final movedInThisMonth = moveInDate != null && moveInDate!.isSameMonth(month);
-    final isLate = !movedInThisMonth && now.isAfter(month.dueDate(dueDay));
+  PaymentStatus paymentStatusFor(
+    DateTime month,
+    PaymentRecord? record,
+    DateTime now,
+  ) {
+    if (record != null) {
+      return record.statusAt(now, dueDay, dueDate: dueDateFor(month));
+    }
+    final isLate = now.isAfter(dueDateFor(month));
     return isLate ? PaymentStatus.overdue : PaymentStatus.unpaid;
   }
 
@@ -59,6 +69,7 @@ class Tenancy {
       roomId: FirestoreConverters.string(m['roomId']),
       roomLabel: FirestoreConverters.string(m['roomLabel']),
       monthlyRate: FirestoreConverters.number(m['monthlyRate']),
+      ownerId: FirestoreConverters.string(m['ownerId']),
       dueDay: FirestoreConverters.number(m['dueDay'], 5).toInt(),
       depositAmount: FirestoreConverters.number(m['depositAmount']),
       moveInDate: FirestoreConverters.date(m['moveInDate']),
@@ -67,16 +78,16 @@ class Tenancy {
   }
 
   Map<String, dynamic> toMap() => {
-        'tenantId': tenantId,
-        'tenantName': tenantName,
-        'houseId': houseId,
-        'houseName': houseName,
-        'roomId': roomId,
-        'roomLabel': roomLabel,
-        'monthlyRate': monthlyRate,
-        'dueDay': dueDay,
-        'depositAmount': depositAmount,
-        'moveInDate': FirestoreConverters.timestamp(moveInDate),
-        'status': status.value,
-      };
+    'tenantId': tenantId,
+    'tenantName': tenantName,
+    'houseId': houseId,
+    'houseName': houseName,
+    'roomId': roomId,
+    'roomLabel': roomLabel,
+    'monthlyRate': monthlyRate,
+    'dueDay': dueDay,
+    'depositAmount': depositAmount,
+    'moveInDate': FirestoreConverters.timestamp(moveInDate),
+    'status': status.value,
+  };
 }

@@ -22,11 +22,13 @@ class SegmentedToggle<T> extends StatelessWidget {
       children: [
         for (var i = 0; i < options.length; i++) ...[
           if (i > 0) const SizedBox(width: 8),
-          Expanded(child: _Segment(
-            label: labelOf(options[i]),
-            selected: options[i] == selected,
-            onTap: () => onChanged(options[i]),
-          )),
+          Expanded(
+            child: _Segment(
+              label: labelOf(options[i]),
+              selected: options[i] == selected,
+              onTap: () => onChanged(options[i]),
+            ),
+          ),
         ],
       ],
     );
@@ -34,7 +36,11 @@ class SegmentedToggle<T> extends StatelessWidget {
 }
 
 class _Segment extends StatelessWidget {
-  const _Segment({required this.label, required this.selected, required this.onTap});
+  const _Segment({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   final String label;
   final bool selected;
@@ -50,7 +56,9 @@ class _Segment extends StatelessWidget {
         color: selected ? AppColors.ink : AppColors.surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
-          side: BorderSide(color: selected ? AppColors.ink : AppColors.fieldBorder),
+          side: BorderSide(
+            color: selected ? AppColors.ink : AppColors.fieldBorder,
+          ),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -60,9 +68,8 @@ class _Segment extends StatelessWidget {
             child: Center(
               child: Text(
                 label,
-                style: TextStyle(
+                style: AppTextStyles.tabLabel(
                   color: selected ? Colors.white : AppColors.ink,
-                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),

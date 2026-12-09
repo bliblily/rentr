@@ -1,8 +1,11 @@
 abstract final class Amenities {
+  static const waterIncluded = 'Water included';
+  static const electricityIncluded = 'Electricity included';
+
   static const all = <String>[
     'Wi-Fi',
-    'Water included',
-    'Electricity included',
+    waterIncluded,
+    electricityIncluded,
     'Aircon',
     'Parking',
     'Laundry',

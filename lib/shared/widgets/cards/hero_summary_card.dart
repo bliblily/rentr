@@ -9,6 +9,8 @@ class HeroSummaryCard extends StatelessWidget {
     required this.value,
     this.progress,
     this.footer,
+    this.leadingIcon,
+    this.progressColor = Colors.white,
   });
 
   final String title;
@@ -17,6 +19,8 @@ class HeroSummaryCard extends StatelessWidget {
   /// 0 to 1. Hidden when null.
   final double? progress;
   final String? footer;
+  final IconData? leadingIcon;
+  final Color progressColor;
 
   @override
   Widget build(BuildContext context) {
@@ -31,11 +35,22 @@ class HeroSummaryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: soft),
+          Row(
+            children: [
+              if (leadingIcon != null) ...[
+                Icon(leadingIcon, color: Colors.white, size: 20),
+                const SizedBox(width: 10),
+              ],
+              Text(title, style: soft),
+            ],
+          ),
           const SizedBox(height: 2),
           Text(
             value,
-            style: AppTextStyles.statNumber.copyWith(color: Colors.white, fontSize: 34),
+            style: AppTextStyles.statNumber.copyWith(
+              color: Colors.white,
+              fontSize: 38,
+            ),
           ),
           if (progress != null) ...[
             const SizedBox(height: 12),
@@ -45,7 +60,7 @@ class HeroSummaryCard extends StatelessWidget {
                 value: progress!.clamp(0.0, 1.0),
                 minHeight: 6,
                 backgroundColor: const Color(0x33FFFFFF),
-                color: Colors.white,
+                color: progressColor,
               ),
             ),
           ],

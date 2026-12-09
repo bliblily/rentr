@@ -29,6 +29,9 @@ class Room {
 
   bool get isVacant => status == RoomStatus.vacant;
   bool get isOccupied => status == RoomStatus.occupied;
+  bool get waterIncluded => amenities.contains(Amenities.waterIncluded);
+  bool get electricityIncluded =>
+      amenities.contains(Amenities.electricityIncluded);
 
   factory Room.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     final m = doc.data() ?? const <String, dynamic>{};

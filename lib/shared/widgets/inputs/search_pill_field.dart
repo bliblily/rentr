@@ -46,11 +46,11 @@ class _SearchPillFieldState extends State<SearchPillField> {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-        border: Border.all(color: AppColors.ink, width: 1.5),
+        border: Border.all(color: AppColors.ink, width: 1.0),
       ),
       child: Row(
         children: [
-          const Icon(Icons.search_rounded, color: AppColors.accent, size: 22),
+          const Icon(Icons.search_rounded, color: Color.fromARGB(255, 11, 11, 11), size: 22),
           const SizedBox(width: 8),
           Expanded(
             child: TextField(

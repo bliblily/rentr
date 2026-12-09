@@ -55,7 +55,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           Text(
-            'These choices are saved on this device. Push delivery is not switched on yet.',
+            'Your inbox stays available. Push alerts follow these settings.',
             style: AppTextStyles.caption,
           ),
           if (isOwner) ...[

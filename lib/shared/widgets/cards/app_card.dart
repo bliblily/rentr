@@ -23,6 +23,8 @@ class AppCard extends StatelessWidget {
     final content = Padding(padding: padding, child: child);
     return Material(
       color: color,
+      elevation: 1.5,
+      shadowColor: const Color(0x1F000000),
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppSpacing.radiusLg),

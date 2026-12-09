@@ -8,20 +8,39 @@ class ApplicationRepository {
 
   final FirebaseFirestore _db;
 
-  CollectionReference<Map<String, dynamic>> get _col => _db.collection(FirestorePaths.applications);
+  CollectionReference<Map<String, dynamic>> get _col =>
+      _db.collection(FirestorePaths.applications);
 
-  Stream<List<Application>> watchForTenant(String tenantId) =>
-      _col.where('tenantId', isEqualTo: tenantId).snapshots().map((s) =>
-          FirestoreConverters.sortedByDate(s.docs.map(Application.fromDoc), (a) => a.createdAt));
+  Stream<List<Application>> watchForTenant(String tenantId) => _col
+      .where('tenantId', isEqualTo: tenantId)
+      .snapshots()
+      .map(
+        (s) => FirestoreConverters.sortedByDate(
+          s.docs.map(Application.fromDoc),
+          (a) => a.createdAt,
+        ),
+      );
 
-  Stream<List<Application>> watchPendingForHouse(String houseId) => _col
+  Stream<List<Application>> watchPendingForHouse(
+    String houseId,
+    String ownerId,
+  ) => _col
       .where('houseId', isEqualTo: houseId)
+      .where('ownerId', isEqualTo: ownerId)
       .where('status', isEqualTo: ApplicationStatus.applied.value)
       .snapshots()
-      .map((s) => FirestoreConverters.sortedByDate(s.docs.map(Application.fromDoc), (a) => a.createdAt));
+      .map(
+        (s) => FirestoreConverters.sortedByDate(
+          s.docs.map(Application.fromDoc),
+          (a) => a.createdAt,
+        ),
+      );
 
   Future<void> apply(Application application) async {
-    final house = await _db.collection(FirestorePaths.houses).doc(application.houseId).get();
+    final house = await _db
+        .collection(FirestorePaths.houses)
+        .doc(application.houseId)
+        .get();
     final ownerId = FirestoreConverters.string(house.data()?['ownerId']);
     final existing = await _col
         .where('tenantId', isEqualTo: application.tenantId)
@@ -40,10 +59,12 @@ class ApplicationRepository {
     });
   }
 
-  Future<void> reject(String applicationId) =>
-      _col.doc(applicationId).update({'status': ApplicationStatus.rejected.value});
+  Future<void> reject(String applicationId) => _col.doc(applicationId).update({
+    'status': ApplicationStatus.rejected.value,
+  });
 
   /// Tenant cancels their own pending application.
-  Future<void> withdraw(String applicationId) =>
-      _col.doc(applicationId).update({'status': ApplicationStatus.closed.value});
+  Future<void> withdraw(String applicationId) => _col.doc(applicationId).update(
+    {'status': ApplicationStatus.closed.value},
+  );
 }

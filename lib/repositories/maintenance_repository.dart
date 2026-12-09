@@ -10,8 +10,14 @@ class MaintenanceRepository {
   CollectionReference<Map<String, dynamic>> get _col =>
       _db.collection(FirestorePaths.maintenanceRequests);
 
-  Stream<List<MaintenanceRequest>> watchForHouse(String houseId) =>
-      _col.where('houseId', isEqualTo: houseId).snapshots().map(_newestFirst);
+  Stream<List<MaintenanceRequest>> watchForHouse(
+    String houseId,
+    String ownerId,
+  ) => _col
+      .where('houseId', isEqualTo: houseId)
+      .where('ownerId', isEqualTo: ownerId)
+      .snapshots()
+      .map(_newestFirst);
 
   Stream<List<MaintenanceRequest>> watchForTenant(String tenantId) =>
       _col.where('tenantId', isEqualTo: tenantId).snapshots().map(_newestFirst);
@@ -27,7 +33,10 @@ class MaintenanceRepository {
   /// Saves a request whose id came from [newId]. Upload photos first and pass the URLs.
   /// The owner id is stored here so security rules and owner queries can authorize it.
   Future<void> create(MaintenanceRequest request) async {
-    final house = await _db.collection(FirestorePaths.houses).doc(request.houseId).get();
+    final house = await _db
+        .collection(FirestorePaths.houses)
+        .doc(request.houseId)
+        .get();
     final ownerId = FirestoreConverters.string(house.data()?['ownerId']);
     await _col.doc(request.id).set({
       ...request.toMap(),
@@ -38,13 +47,20 @@ class MaintenanceRepository {
     });
   }
 
-  Future<void> updateStatus(String requestId, RequestStatus status, {String? ownerNote}) =>
-      _col.doc(requestId).update({
-        'status': status.value,
-        if (ownerNote != null) 'ownerNote': ownerNote,
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
+  Future<void> updateStatus(
+    String requestId,
+    RequestStatus status, {
+    String? ownerNote,
+  }) => _col.doc(requestId).update({
+    'status': status.value,
+    if (ownerNote != null) 'ownerNote': ownerNote,
+    'updatedAt': FieldValue.serverTimestamp(),
+  });
 
-  List<MaintenanceRequest> _newestFirst(QuerySnapshot<Map<String, dynamic>> s) =>
-      FirestoreConverters.sortedByDate(s.docs.map(MaintenanceRequest.fromDoc), (r) => r.createdAt);
+  List<MaintenanceRequest> _newestFirst(
+    QuerySnapshot<Map<String, dynamic>> s,
+  ) => FirestoreConverters.sortedByDate(
+    s.docs.map(MaintenanceRequest.fromDoc),
+    (r) => r.createdAt,
+  );
 }

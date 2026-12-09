@@ -14,6 +14,9 @@ class PaymentRecord {
     required this.month,
     required this.amountDue,
     this.amountPaid = 0,
+    this.waterBill = 0,
+    this.electricityBill = 0,
+    this.otherDues = 0,
     this.method,
     this.referenceNo,
     this.paidDate,
@@ -35,6 +38,9 @@ class PaymentRecord {
   final String month;
   final num amountDue;
   final num amountPaid;
+  final num waterBill;
+  final num electricityBill;
+  final num otherDues;
   final PaymentMethod? method;
   final String? referenceNo;
   final DateTime? paidDate;
@@ -57,7 +63,7 @@ class PaymentRecord {
   }
 
   /// Status including `overdue` when unsettled after the due date.
-  PaymentStatus statusAt(DateTime now, int dueDay) {
+  PaymentStatus statusAt(DateTime now, int dueDay, {DateTime? dueDate}) {
     final s = status;
     if (s == PaymentStatus.paid) return s;
     final parts = month.split('-');
@@ -65,7 +71,9 @@ class PaymentRecord {
     final y = int.tryParse(parts[0]);
     final mo = int.tryParse(parts[1]);
     if (y == null || mo == null) return s;
-    return now.isAfter(DateTime(y, mo).dueDate(dueDay)) ? PaymentStatus.overdue : s;
+    return now.isAfter(dueDate ?? DateTime(y, mo).dueDate(dueDay))
+        ? PaymentStatus.overdue
+        : s;
   }
 
   factory PaymentRecord.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
@@ -82,6 +90,9 @@ class PaymentRecord {
       month: FirestoreConverters.string(m['month']),
       amountDue: FirestoreConverters.number(m['amountDue']),
       amountPaid: FirestoreConverters.number(m['amountPaid']),
+      waterBill: FirestoreConverters.number(m['waterBill']),
+      electricityBill: FirestoreConverters.number(m['electricityBill']),
+      otherDues: FirestoreConverters.number(m['otherDues']),
       method: method == null ? null : PaymentMethod.fromValue(method),
       referenceNo: m['referenceNo'] as String?,
       paidDate: FirestoreConverters.date(m['paidDate']),
@@ -102,6 +113,9 @@ class PaymentRecord {
         'month': month,
         'amountDue': amountDue,
         'amountPaid': amountPaid,
+        'waterBill': waterBill,
+        'electricityBill': electricityBill,
+        'otherDues': otherDues,
         'status': status.value,
         'method': method?.value,
         'referenceNo': referenceNo,
