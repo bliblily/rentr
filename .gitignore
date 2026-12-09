@@ -18,6 +18,7 @@ firebase-adminsdk*.json
 .firebase/
 firebase-debug.log*
 firestore-debug.log*
+functions/node_modules/
 
 # Generated / IDE files
 .flutter-plugins-dependencies

@@ -25,3 +25,18 @@ firebase.initializeApp({
 const messaging = firebase.messaging();
 
 // Your own code goes below this line. FlutterFire CLI does not touch it.
+messaging.onBackgroundMessage((payload) => {
+  const title = payload.notification?.title || 'Rentr update';
+  const options = {
+    body: payload.notification?.body || '',
+    icon: '/icons/Icon-192.png',
+    data: payload.data || {},
+  };
+  self.registration.showNotification(title, options);
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const link = event.notification.data?.link || '/notifications';
+  event.waitUntil(clients.openWindow(link));
+});
