@@ -4,6 +4,7 @@ import 'package:rentr/models/models.dart';
 import 'package:rentr/app/theme/theme.dart';
 
 import '../cards/app_card.dart';
+import 'amenity_pills.dart';
 
 /// Description, amenities, contact, curfew and rules of a boarding house.
 /// Shown on the owner detail page and the tenant house page.
@@ -26,12 +27,7 @@ class HouseInfoSection extends StatelessWidget {
             ],
           ),
         ),
-      if (house.amenities.isNotEmpty)
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [for (final a in house.amenities) _AmenityPill(a)],
-        ),
+      if (house.amenities.isNotEmpty) AmenityPills(house.amenities),
       if (house.contactNumber.isNotEmpty || house.curfew.isNotEmpty)
         AppCard(
           child: Column(
@@ -59,31 +55,13 @@ class HouseInfoSection extends StatelessWidget {
         ),
     ];
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (var i = 0; i < sections.length; i++) ...[
           if (i > 0) const SizedBox(height: 12),
           sections[i],
         ],
       ],
-    );
-  }
-}
-
-class _AmenityPill extends StatelessWidget {
-  const _AmenityPill(this.label);
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: AppColors.ink,
-        borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-      ),
-      child: Text(label, style: const TextStyle(color: Colors.white, fontSize: 12)),
     );
   }
 }
