@@ -15,17 +15,40 @@ class BrowseHousesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final items = ref.watch(browseItemsProvider);
-    final searching = ref.watch(browseQueryProvider).trim().isNotEmpty;
+    final query = ref.watch(browseQueryProvider).trim();
+    final filters = ref.watch(browseFiltersProvider);
+    final searching = query.isNotEmpty || filters.activeCount > 0;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(22, 8, 22, 24),
       children: [
         SearchPillField(
+          value: query,
+          hint: 'Search name, area, or amenity',
           onChanged: (value) =>
               ref.read(browseQueryProvider.notifier).state = value,
+          filterCount: filters.activeCount,
+          onFilterPressed: () => _showFilters(context, ref),
         ),
+        const SizedBox(height: 14),
+        _CategoryChips(filters: filters),
         const SizedBox(height: 20),
-        Text('Houses Near You', style: AppTextStyles.screenTitle),
+        Row(
+          children: [
+            Expanded(
+              child: Text('Houses Near You', style: AppTextStyles.screenTitle),
+            ),
+            if (searching)
+              TextButton(
+                onPressed: () {
+                  ref.read(browseQueryProvider.notifier).state = '';
+                  ref.read(browseFiltersProvider.notifier).state =
+                      const BrowseFilters();
+                },
+                child: const Text('Clear all'),
+              ),
+          ],
+        ),
         const SizedBox(height: 8),
         const AppCard(
           color: AppColors.neutralBg,
@@ -48,9 +71,11 @@ class BrowseHousesScreen extends ConsumerWidget {
           ),
           data: (list) => list.isEmpty
               ? EmptyState(
-                  title: searching ? 'No matches' : 'No boarding houses yet',
+                  title: searching
+                      ? 'No matches found'
+                      : 'No boarding houses yet',
                   message: searching
-                      ? 'Try a different name or area.'
+                      ? 'Try a different search or loosen your filters.'
                       : 'Check back soon.',
                   icon: Icons.search_off_rounded,
                 )
@@ -77,6 +102,382 @@ class BrowseHousesScreen extends ConsumerWidget {
                 ),
         ),
       ],
+    );
+  }
+
+  Future<void> _showFilters(BuildContext context, WidgetRef ref) async {
+    final current = ref.read(browseFiltersProvider);
+    final result = await showModalBottomSheet<BrowseFilters>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppSpacing.radiusXl),
+        ),
+      ),
+      builder: (_) => _FiltersSheet(initial: current),
+    );
+    if (result != null) {
+      ref.read(browseFiltersProvider.notifier).state = result;
+    }
+  }
+}
+
+class _CategoryChips extends ConsumerWidget {
+  const _CategoryChips({required this.filters});
+
+  final BrowseFilters filters;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    void setFilters(BrowseFilters next) =>
+        ref.read(browseFiltersProvider.notifier).state = next;
+
+    Widget chip({
+      required String label,
+      required bool selected,
+      required VoidCallback onTap,
+      IconData? icon,
+    }) {
+      return Padding(
+        padding: const EdgeInsets.only(right: 8),
+        child: FilterChip(
+          selected: selected,
+          showCheckmark: false,
+          visualDensity: VisualDensity.compact,
+          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          avatar: icon == null
+              ? null
+              : Icon(
+                  icon,
+                  size: 16,
+                  color: selected ? Colors.white : AppColors.ink,
+                ),
+          label: Text(label),
+          labelStyle: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            color: selected ? Colors.white : AppColors.ink,
+          ),
+          backgroundColor: AppColors.surface,
+          selectedColor: AppColors.ink,
+          side: BorderSide(color: selected ? AppColors.ink : AppColors.line),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+          ),
+          onSelected: (_) => onTap(),
+        ),
+      );
+    }
+
+    final quickAmenities = <String>['Wi-Fi', 'Aircon', 'Parking', 'Laundry'];
+
+    return SizedBox(
+      height: 40,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        children: [
+          chip(
+            label: 'All',
+            icon: Icons.apps_rounded,
+            selected: filters.activeCount == 0,
+            onTap: () => setFilters(const BrowseFilters()),
+          ),
+          chip(
+            label: 'Available',
+            icon: Icons.meeting_room_outlined,
+            selected: filters.availability == BrowseAvailability.availableOnly,
+            onTap: () => setFilters(
+              filters.copyWith(
+                availability:
+                    filters.availability == BrowseAvailability.availableOnly
+                    ? BrowseAvailability.all
+                    : BrowseAvailability.availableOnly,
+              ),
+            ),
+          ),
+          chip(
+            label: 'Budget',
+            icon: Icons.savings_outlined,
+            selected: filters.priceRange == BrowsePriceRange.budget,
+            onTap: () => setFilters(
+              filters.copyWith(
+                priceRange: filters.priceRange == BrowsePriceRange.budget
+                    ? BrowsePriceRange.any
+                    : BrowsePriceRange.budget,
+              ),
+            ),
+          ),
+          for (final type in RoomType.values)
+            chip(
+              label: type.label,
+              icon: Icons.bed_outlined,
+              selected: filters.types.contains(type),
+              onTap: () {
+                final next = {...filters.types};
+                if (next.contains(type)) {
+                  next.remove(type);
+                } else {
+                  next.add(type);
+                }
+                setFilters(filters.copyWith(types: next));
+              },
+            ),
+          for (final amenity in quickAmenities)
+            chip(
+              label: amenity,
+              selected: filters.amenities.contains(amenity),
+              onTap: () {
+                final next = {...filters.amenities};
+                if (next.contains(amenity)) {
+                  next.remove(amenity);
+                } else {
+                  next.add(amenity);
+                }
+                setFilters(filters.copyWith(amenities: next));
+              },
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FiltersSheet extends StatefulWidget {
+  const _FiltersSheet({required this.initial});
+
+  final BrowseFilters initial;
+
+  @override
+  State<_FiltersSheet> createState() => _FiltersSheetState();
+}
+
+class _FiltersSheetState extends State<_FiltersSheet> {
+  late BrowseAvailability _availability = widget.initial.availability;
+  late BrowsePriceRange _priceRange = widget.initial.priceRange;
+  late Set<String> _amenities = {...widget.initial.amenities};
+  late Set<RoomType> _types = {...widget.initial.types};
+
+  @override
+  Widget build(BuildContext context) {
+    final bottom = MediaQuery.viewPaddingOf(context).bottom;
+
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(20, 8, 20, 16 + bottom),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.line,
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Filter houses',
+                      style: AppTextStyles.screenTitle.copyWith(fontSize: 20),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => setState(() {
+                      _availability = BrowseAvailability.all;
+                      _priceRange = BrowsePriceRange.any;
+                      _amenities = <String>{};
+                      _types = <RoomType>{};
+                    }),
+                    child: const Text('Reset'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Narrow down places by availability, room type, price, and amenities.',
+                style: AppTextStyles.caption,
+              ),
+              const SizedBox(height: 18),
+              const _FilterLabel('Availability'),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final option in BrowseAvailability.values)
+                    ChoiceChip(
+                      label: Text(option.label),
+                      selected: _availability == option,
+                      onSelected: (_) => setState(() => _availability = option),
+                      selectedColor: AppColors.ink,
+                      labelStyle: TextStyle(
+                        color: _availability == option
+                            ? Colors.white
+                            : AppColors.ink,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      backgroundColor: AppColors.surface,
+                      side: BorderSide(
+                        color: _availability == option
+                            ? AppColors.ink
+                            : AppColors.line,
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              const _FilterLabel('Room type'),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final type in RoomType.values)
+                    FilterChip(
+                      label: Text(type.label),
+                      selected: _types.contains(type),
+                      onSelected: (_) => setState(() {
+                        if (_types.contains(type)) {
+                          _types.remove(type);
+                        } else {
+                          _types.add(type);
+                        }
+                      }),
+                      selectedColor: AppColors.ink,
+                      checkmarkColor: Colors.white,
+                      labelStyle: TextStyle(
+                        color: _types.contains(type)
+                            ? Colors.white
+                            : AppColors.ink,
+                      ),
+                      backgroundColor: AppColors.surface,
+                      side: BorderSide(
+                        color: _types.contains(type)
+                            ? AppColors.ink
+                            : AppColors.line,
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 18),
+              const _FilterLabel('Price range'),
+              const SizedBox(height: 8),
+              RadioGroup<BrowsePriceRange>(
+                groupValue: _priceRange,
+                onChanged: (v) =>
+                    setState(() => _priceRange = v ?? BrowsePriceRange.any),
+                child: Column(
+                  children: [
+                    for (final option in BrowsePriceRange.values)
+                      RadioListTile<BrowsePriceRange>(
+                        value: option,
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        activeColor: AppColors.ink,
+                        title: Text(
+                          option.label,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        subtitle: Text(option.description),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+              const _FilterLabel('Amenities'),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final amenity in Amenities.all)
+                    FilterChip(
+                      label: Text(amenity),
+                      selected: _amenities.contains(amenity),
+                      onSelected: (_) => setState(() {
+                        if (_amenities.contains(amenity)) {
+                          _amenities.remove(amenity);
+                        } else {
+                          _amenities.add(amenity);
+                        }
+                      }),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          AppSpacing.radiusPill,
+                        ),
+                      ),
+                      selectedColor: AppColors.ink,
+                      checkmarkColor: Colors.white,
+                      labelStyle: TextStyle(
+                        color: _amenities.contains(amenity)
+                            ? Colors.white
+                            : AppColors.ink,
+                      ),
+                      backgroundColor: AppColors.surface,
+                      side: BorderSide(
+                        color: _amenities.contains(amenity)
+                            ? AppColors.ink
+                            : AppColors.line,
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                child: FilledButton(
+                  onPressed: () => Navigator.of(context).pop(
+                    BrowseFilters(
+                      availability: _availability,
+                      priceRange: _priceRange,
+                      amenities: _amenities,
+                      types: _types,
+                    ),
+                  ),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.ink,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(
+                        AppSpacing.radiusPill,
+                      ),
+                    ),
+                  ),
+                  child: const Text('Apply filters'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _FilterLabel extends StatelessWidget {
+  const _FilterLabel(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: const TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.w700,
+        color: AppColors.ink,
+      ),
     );
   }
 }
