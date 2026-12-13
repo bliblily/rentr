@@ -21,10 +21,24 @@ class BrowseHousesScreen extends ConsumerWidget {
     final savedIds =
         ref.watch(savedHouseIdsProvider).valueOrNull ?? const <String>[];
     final searching = query.isNotEmpty || filters.activeCount > 0;
+    final profileName = ref.watch(appUserProvider).valueOrNull?.name.trim();
+    final firstName = (profileName == null || profileName.isEmpty)
+        ? null
+        : profileName.split(' ').first;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(22, 8, 22, 24),
       children: [
+        Text(
+          firstName == null ? 'Hi there' : 'Hi, $firstName',
+          style: AppTextStyles.screenTitle.copyWith(fontSize: 24),
+        ),
+        const SizedBox(height: 3),
+        Text(
+          'Find a boarding house that feels like home.',
+          style: AppTextStyles.caption.copyWith(fontSize: 14),
+        ),
+        const SizedBox(height: 16),
         SearchPillField(
           value: query,
           hint: 'Search name, area, or amenity',
@@ -33,7 +47,12 @@ class BrowseHousesScreen extends ConsumerWidget {
           filterCount: filters.activeCount,
           onFilterPressed: () => _showFilters(context, ref),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 16),
+        _PromoCard(
+          onTap: () => ref.read(browseFiltersProvider.notifier).state = filters
+              .copyWith(availability: BrowseAvailability.availableOnly),
+        ),
+        const SizedBox(height: 16),
         _CategoryChips(filters: filters),
         const SizedBox(height: 20),
         Row(
@@ -154,6 +173,133 @@ class BrowseHousesScreen extends ConsumerWidget {
     if (result != null) {
       ref.read(browseFiltersProvider.notifier).state = result;
     }
+  }
+}
+
+class _PromoCard extends StatelessWidget {
+  const _PromoCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.ink,
+      elevation: 1.5,
+      shadowColor: const Color(0x1F000000),
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        child: Stack(
+          children: [
+            Positioned(
+              right: -28,
+              top: -38,
+              child: Container(
+                width: 118,
+                height: 118,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white.withValues(alpha: 0.06),
+                ),
+              ),
+            ),
+            Positioned(
+              right: 40,
+              bottom: -46,
+              child: Container(
+                width: 92,
+                height: 92,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white.withValues(alpha: 0.04),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(18, 18, 16, 18),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'Rooms open near you',
+                          style: AppTextStyles.screenTitle.copyWith(
+                            fontSize: 17,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'See which boarding houses have vacancies this week.',
+                          style: AppTextStyles.caption.copyWith(
+                            fontSize: 12.5,
+                            color: Colors.white70,
+                            height: 1.35,
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(
+                              AppSpacing.radiusPill,
+                            ),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'Browse available',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              SizedBox(width: 4),
+                              Icon(
+                                Icons.arrow_forward_rounded,
+                                size: 14,
+                                color: Colors.white,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Container(
+                    width: 50,
+                    height: 50,
+                    decoration: const BoxDecoration(
+                      color: AppColors.accent,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.arrow_outward_rounded,
+                      color: Colors.white,
+                      size: 24,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
