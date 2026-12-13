@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:rentr/app/router/route_names.dart';
 import 'package:rentr/core/core.dart';
 import 'package:rentr/models/models.dart';
 
@@ -56,6 +57,19 @@ class PaymentRepository {
           : Timestamp.fromDate(record.createdAt!),
       'updatedAt': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
+    await InAppNotifier.send(
+      _db,
+      recipientId: record.tenantId,
+      type: 'payment_completed',
+      category: 'rent',
+      title: 'Payment recorded',
+      body:
+          'A payment of ${record.amountPaid.peso} was recorded for '
+          '${record.month} (${record.roomLabel}).',
+      link: RouteNames.tenantPayments,
+      houseId: record.houseId,
+      sourceId: ref.id,
+    );
   }
 
   /// Updates the month's variable dues without changing the saved payment.
@@ -103,6 +117,19 @@ class PaymentRepository {
           : Timestamp.fromDate(createdAt),
       'updatedAt': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
+    await InAppNotifier.send(
+      _db,
+      recipientId: tenancy.tenantId,
+      type: 'dues_posted',
+      category: 'rent',
+      title: 'Dues updated',
+      body:
+          'Your dues for $month are ${amountDue.peso} '
+          '(${tenancy.roomLabel}).',
+      link: RouteNames.tenantPayments,
+      houseId: tenancy.houseId,
+      sourceId: ref.id,
+    );
   }
 
   /// Removes a mistaken entry.

@@ -78,4 +78,24 @@ void main() {
     }
     expect(go(AppDestination.signedOut, RouteNames.profile), RouteNames.login);
   });
+
+  test('notifications stay reachable for every signed-in user', () {
+    for (final d in [
+      AppDestination.ownerNeedsPlan,
+      AppDestination.ownerHome,
+      AppDestination.tenantGuest,
+      AppDestination.tenantHome,
+      AppDestination.loading,
+    ]) {
+      expect(go(d, RouteNames.notifications), isNull, reason: '$d');
+    }
+    expect(
+      go(AppDestination.signedOut, RouteNames.notifications),
+      RouteNames.login,
+    );
+    expect(
+      go(AppDestination.needsProfile, RouteNames.notifications),
+      RouteNames.roleSelection,
+    );
+  });
 }

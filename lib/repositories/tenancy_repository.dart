@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:rentr/app/router/route_names.dart';
 import 'package:rentr/core/core.dart';
 import 'package:rentr/models/models.dart';
 
@@ -79,12 +80,38 @@ class TenancyRepository {
     required String senderId,
     required String senderName,
     required String text,
-  }) => _col.doc(tenancyId).collection(FirestorePaths.tenancyMessages).add({
-    'senderId': senderId,
-    'senderName': senderName,
-    'text': text,
-    'createdAt': FieldValue.serverTimestamp(),
-  });
+  }) async {
+    await _col.doc(tenancyId).collection(FirestorePaths.tenancyMessages).add({
+      'senderId': senderId,
+      'senderName': senderName,
+      'text': text,
+      'createdAt': FieldValue.serverTimestamp(),
+    });
+
+    final snapshot = await _col.doc(tenancyId).get();
+    if (!snapshot.exists) return;
+    final tenancy = Tenancy.fromDoc(snapshot);
+    final isTenant = senderId == tenancy.tenantId;
+    final recipient = isTenant ? tenancy.ownerId : tenancy.tenantId;
+    await InAppNotifier.send(
+      _db,
+      recipientId: recipient,
+      type: 'tenancy_message',
+      category: 'news',
+      title: 'New message',
+      body: '$senderName: ${_shorten(text)}',
+      link: isTenant
+          ? RouteNames.ownerTenancyMessages(tenancyId)
+          : RouteNames.tenantTenancyMessages(tenancyId),
+      houseId: tenancy.houseId,
+      sourceId: tenancyId,
+    );
+  }
+
+  static String _shorten(String text, {int max = 90}) {
+    final clean = text.trim().replaceAll('\n', ' ');
+    return clean.length <= max ? clean : '${clean.substring(0, max - 3)}...';
+  }
 
   /// Owner approves an application: marks it approved, closes the tenant's other
   /// pending applications, creates the tenancy and marks the room occupied.
@@ -141,6 +168,19 @@ class TenancyRepository {
     });
     batch.update(roomRef, {'status': RoomStatus.occupied.value});
     await batch.commit();
+    await InAppNotifier.send(
+      _db,
+      recipientId: a.tenantId,
+      type: 'application_update',
+      category: 'rent',
+      title: 'Application approved',
+      body:
+          'You are now a tenant of ${a.roomLabel} at ${a.houseName}. '
+          'Your rental details are ready.',
+      link: RouteNames.tenantHome,
+      houseId: a.houseId,
+      sourceId: a.id,
+    );
   }
 
   /// Adds a current tenant who has no Rentr account yet.
@@ -198,6 +238,19 @@ class TenancyRepository {
       'status': RoomStatus.vacant.value,
     });
     await batch.commit();
+    await InAppNotifier.send(
+      _db,
+      recipientId: tenancy.tenantId,
+      type: 'tenancy_update',
+      category: 'rent',
+      title: 'Tenancy ended',
+      body:
+          'Your tenancy at ${tenancy.houseName} (${tenancy.roomLabel}) '
+          'has ended.',
+      link: RouteNames.tenantHome,
+      houseId: tenancy.houseId,
+      sourceId: tenancy.id,
+    );
   }
 
   Future<void> updateTerms(
@@ -205,14 +258,31 @@ class TenancyRepository {
     num? monthlyRate,
     int? dueDay,
     num? depositAmount,
-  }) {
+  }) async {
     final data = <String, dynamic>{
       if (monthlyRate != null) 'monthlyRate': monthlyRate,
       if (dueDay != null) 'dueDay': dueDay,
       if (depositAmount != null) 'depositAmount': depositAmount,
     };
-    if (data.isEmpty) return Future.value();
-    return _col.doc(tenancyId).update(data);
+    if (data.isEmpty) return;
+    await _col.doc(tenancyId).update(data);
+
+    final snapshot = await _col.doc(tenancyId).get();
+    if (!snapshot.exists) return;
+    final tenancy = Tenancy.fromDoc(snapshot);
+    await InAppNotifier.send(
+      _db,
+      recipientId: tenancy.tenantId,
+      type: 'tenancy_update',
+      category: 'rent',
+      title: 'Rental terms updated',
+      body:
+          'The rent for ${tenancy.roomLabel} is now '
+          '${tenancy.monthlyRate.peso} per month.',
+      link: RouteNames.tenantHome,
+      houseId: tenancy.houseId,
+      sourceId: tenancyId,
+    );
   }
 
   Future<void> _ensureTenantFree(String tenantId, String ownerId) async {

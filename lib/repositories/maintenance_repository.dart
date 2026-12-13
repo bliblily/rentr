@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:rentr/app/router/route_names.dart';
 import 'package:rentr/core/core.dart';
 import 'package:rentr/models/models.dart';
 
@@ -45,17 +46,46 @@ class MaintenanceRepository {
       'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
     });
+    await InAppNotifier.send(
+      _db,
+      recipientId: ownerId,
+      type: 'maintenance_request',
+      category: 'rent',
+      title: 'New maintenance request',
+      body:
+          '${request.tenantName} reported "${request.title}" for '
+          '${request.roomLabel}.',
+      link: RouteNames.ownerMaintenance,
+      houseId: request.houseId,
+      sourceId: request.id,
+    );
   }
 
   Future<void> updateStatus(
     String requestId,
     RequestStatus status, {
     String? ownerNote,
-  }) => _col.doc(requestId).update({
-    'status': status.value,
-    if (ownerNote != null) 'ownerNote': ownerNote,
-    'updatedAt': FieldValue.serverTimestamp(),
-  });
+  }) async {
+    await _col.doc(requestId).update({
+      'status': status.value,
+      if (ownerNote != null) 'ownerNote': ownerNote,
+      'updatedAt': FieldValue.serverTimestamp(),
+    });
+    final snapshot = await _col.doc(requestId).get();
+    if (!snapshot.exists) return;
+    final request = MaintenanceRequest.fromDoc(snapshot);
+    await InAppNotifier.send(
+      _db,
+      recipientId: request.tenantId,
+      type: 'maintenance_completed',
+      category: 'rent',
+      title: 'Maintenance update',
+      body: 'Your request "${request.title}" is now ${status.label}.',
+      link: RouteNames.tenantRequests,
+      houseId: request.houseId,
+      sourceId: requestId,
+    );
+  }
 
   List<MaintenanceRequest> _newestFirst(
     QuerySnapshot<Map<String, dynamic>> s,

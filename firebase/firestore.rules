@@ -304,12 +304,42 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Notification documents are only created by trusted Cloud Functions.
-    // Users can read their inbox and mark their own notifications as read.
+    // Notification documents are normally created by Cloud Functions, but the
+    // app also writes them so notifications work on the Spark plan.
+    // Users can read their inbox, mark their own notifications as read, and
+    // create a notification for themselves or for the owner/tenants of a house
+    // they belong to (identified by the denormalized houseId).
     match /notifications/{userId}/items/{notificationId} {
       allow read: if authed() && uid() == userId;
 
-      allow create, delete: if false;
+      allow create: if authed()
+        && request.resource.data.senderId == uid()
+        && request.resource.data.read == false
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.title is string
+        && request.resource.data.body is string
+        && request.resource.data.type is string
+        && request.resource.data.category is string
+        && request.resource.data.keys().hasOnly([
+             'title', 'body', 'type', 'category', 'link', 'senderId',
+             'read', 'createdAt', 'houseId', 'sourceId',
+           ])
+        && (
+             uid() == userId
+             || (
+               request.resource.data.get('houseId', '') is string
+               && request.resource.data.get('houseId', '') != ''
+               && exists(housePath(request.resource.data.get('houseId', '')))
+               && (
+                 get(housePath(request.resource.data.get('houseId', ''))).data.ownerId
+                     == uid()
+                 || get(housePath(request.resource.data.get('houseId', ''))).data.ownerId
+                     == userId
+               )
+             )
+           );
+
+      allow delete: if false;
 
       allow update: if authed()
         && uid() == userId

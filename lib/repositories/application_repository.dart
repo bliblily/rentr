@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:rentr/app/router/route_names.dart';
 import 'package:rentr/core/core.dart';
 import 'package:rentr/models/models.dart';
 
@@ -51,17 +52,61 @@ class ApplicationRepository {
     if (existing.docs.isNotEmpty) {
       throw const AppException('You already applied for this room.');
     }
-    await _col.add({
+    final ref = await _col.add({
       ...application.toMap(),
       'ownerId': ownerId,
       'status': ApplicationStatus.applied.value,
       'createdAt': FieldValue.serverTimestamp(),
     });
+    await InAppNotifier.send(
+      _db,
+      recipientId: ownerId,
+      type: 'application_update',
+      category: 'rent',
+      title: 'New application',
+      body:
+          '${application.tenantName} applied for ${application.roomLabel} '
+          'at ${application.houseName}.',
+      link: RouteNames.ownerHome,
+      houseId: application.houseId,
+      sourceId: ref.id,
+    );
+    await InAppNotifier.send(
+      _db,
+      recipientId: application.tenantId,
+      type: 'application_update',
+      category: 'rent',
+      title: 'Application sent',
+      body:
+          'Your application for ${application.roomLabel} at '
+          '${application.houseName} is waiting for the owner.',
+      link: RouteNames.tenantApplications,
+      houseId: application.houseId,
+      sourceId: ref.id,
+    );
   }
 
-  Future<void> reject(String applicationId) => _col.doc(applicationId).update({
-    'status': ApplicationStatus.rejected.value,
-  });
+  Future<void> reject(String applicationId) async {
+    final snapshot = await _col.doc(applicationId).get();
+    final application = snapshot.exists ? Application.fromDoc(snapshot) : null;
+    await _col.doc(applicationId).update({
+      'status': ApplicationStatus.rejected.value,
+    });
+    if (application == null) return;
+    await InAppNotifier.send(
+      _db,
+      recipientId: application.tenantId,
+      type: 'application_update',
+      category: 'rent',
+      title: 'Application update',
+      body:
+          'Your application for ${application.roomLabel} at '
+          '${application.houseName} was not approved.',
+      link: RouteNames.tenantApplications,
+      houseId: application.houseId,
+      sourceId: applicationId,
+    );
+  }
 
   /// Tenant cancels their own pending application.
   Future<void> withdraw(String applicationId) => _col.doc(applicationId).update(

@@ -19,11 +19,12 @@ abstract final class RouteGuards {
   };
 
   static String? redirect(AppDestination destination, String location) {
-    final signedInWithProfile = destination == AppDestination.ownerNeedsPlan ||
-        destination == AppDestination.ownerHome ||
-        destination == AppDestination.tenantGuest ||
-        destination == AppDestination.tenantHome;
-    if (signedInWithProfile && _sharedRoutes.contains(location)) return null;
+    // Shared screens stay reachable while the session is settling, so a tap on
+    // notifications (for example) is not bounced to the splash screen.
+    final blockedBySession =
+        destination == AppDestination.signedOut ||
+        destination == AppDestination.needsProfile;
+    if (_sharedRoutes.contains(location) && !blockedBySession) return null;
 
     switch (destination) {
       case AppDestination.loading:
@@ -33,20 +34,30 @@ abstract final class RouteGuards {
         return _publicRoutes.contains(location) ? null : RouteNames.login;
 
       case AppDestination.needsProfile:
-        return location == RouteNames.roleSelection ? null : RouteNames.roleSelection;
+        return location == RouteNames.roleSelection
+            ? null
+            : RouteNames.roleSelection;
 
       case AppDestination.ownerNeedsPlan:
-        return location.startsWith(RouteNames.ownerPaywall) ? null : RouteNames.ownerPaywall;
+        return location.startsWith(RouteNames.ownerPaywall)
+            ? null
+            : RouteNames.ownerPaywall;
 
       case AppDestination.ownerHome:
         // Owners may open the plans screen at any time (e.g. to upgrade).
-        return location.startsWith(RouteNames.ownerHome) ? null : RouteNames.ownerHome;
+        return location.startsWith(RouteNames.ownerHome)
+            ? null
+            : RouteNames.ownerHome;
 
       case AppDestination.tenantGuest:
-        return location.startsWith(RouteNames.guestHome) ? null : RouteNames.guestHome;
+        return location.startsWith(RouteNames.guestHome)
+            ? null
+            : RouteNames.guestHome;
 
       case AppDestination.tenantHome:
-        return location.startsWith(RouteNames.tenantHome) ? null : RouteNames.tenantHome;
+        return location.startsWith(RouteNames.tenantHome)
+            ? null
+            : RouteNames.tenantHome;
     }
   }
 }

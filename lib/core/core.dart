@@ -23,6 +23,7 @@ export 'extensions/num_extensions.dart';
 export 'extensions/string_extensions.dart';
 export 'services/cloudinary_service.dart';
 export 'services/image_picker_service.dart';
+export 'services/in_app_notifier.dart';
 export 'services/local_prefs_service.dart';
 export 'services/notification_service.dart';
 export 'utils/cloudinary_url.dart';

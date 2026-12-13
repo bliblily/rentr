@@ -4,7 +4,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rentr/app/router/route_names.dart';
 import 'package:rentr/app/theme/theme.dart';
-import 'package:rentr/core/core.dart';
 import 'package:rentr/providers/providers.dart';
 import 'account_menu.dart';
 
@@ -30,11 +29,6 @@ class RentrAppBar extends ConsumerWidget implements PreferredSizeWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final signedIn = ref.watch(currentUserIdProvider) != null;
     final unreadCount = ref.watch(unreadNotificationCountProvider);
-    final role = ref.watch(currentRoleProvider);
-    final canMessage =
-        role == UserRole.owner ||
-        (role == UserRole.tenant &&
-            ref.watch(activeTenancyProvider).valueOrNull != null);
     return AppBar(
       automaticallyImplyLeading: false,
       title: Row(
@@ -51,18 +45,7 @@ class RentrAppBar extends ConsumerWidget implements PreferredSizeWidget {
       ),
       actions: [
         ...actions,
-        if (showAccountMenu && signedIn && canMessage)
-          IconButton(
-            tooltip: 'Messages',
-            onPressed: () => context.push(
-              role == UserRole.owner
-                  ? RouteNames.ownerMessages
-                  : RouteNames.tenantMessages,
-            ),
-            icon: const Icon(Icons.chat_bubble_outline_rounded),
-            color: AppColors.ink,
-          ),
-        if (showAccountMenu && signedIn)
+        if (signedIn)
           IconButton(
             tooltip: 'Notifications',
             onPressed: () => context.push(RouteNames.notifications),
@@ -70,6 +53,12 @@ class RentrAppBar extends ConsumerWidget implements PreferredSizeWidget {
               isLabelVisible: unreadCount > 0,
               label: Text(unreadCount > 99 ? '99+' : '$unreadCount'),
               child: const Icon(Icons.notifications_none_rounded),
+            ),
+            style: IconButton.styleFrom(
+              backgroundColor: AppColors.neutralBg,
+              fixedSize: const Size(40, 40),
+              padding: EdgeInsets.zero,
+              shape: const CircleBorder(),
             ),
           ),
         if (showAccountMenu) const AccountMenu(),
