@@ -8,6 +8,7 @@ export 'maintenance_repository.dart';
 export 'notification_repository.dart';
 export 'payment_repository.dart';
 export 'room_repository.dart';
+export 'saved_house_repository.dart';
 export 'subscription_repository.dart';
 export 'tenancy_repository.dart';
 export 'user_repository.dart';

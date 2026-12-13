@@ -8,8 +8,13 @@ import 'package:rentr/app/theme/theme.dart';
 import 'package:rentr/core/core.dart';
 import 'package:rentr/providers/providers.dart';
 
+import '../../app/router/route_names.dart';
+import '../../features/tenant/browse/providers/browse_providers.dart';
 import '../widgets/buttons/primary_button.dart';
+import '../widgets/feedback/empty_state.dart';
+import '../widgets/feedback/error_view.dart';
 import '../widgets/feedback/loading_view.dart';
+import '../widgets/house/house_image_card.dart';
 import '../widgets/feedback/status_badge.dart';
 import '../widgets/inputs/app_text_field.dart';
 import '../widgets/navigation/avatar_menu_button.dart';
@@ -127,10 +132,108 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               const SizedBox(height: 24),
               PrimaryButton(label: 'Save changes', loading: loading, onPressed: _save),
+              if (user.isTenant) ...[
+                const SizedBox(height: 32),
+                const _SavedHousesSection(),
+              ],
             ],
           ),
         ),
       ),
     );
+  }
+}
+
+class _SavedHousesSection extends ConsumerWidget {
+  const _SavedHousesSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final savedIds = ref.watch(savedHouseIdsProvider);
+    final houses = ref.watch(publishedHousesProvider);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Saved', style: AppTextStyles.screenTitle.copyWith(fontSize: 20)),
+        const SizedBox(height: 12),
+        savedIds.when(
+          loading: () => const Padding(
+            padding: EdgeInsets.all(24),
+            child: LoadingView(),
+          ),
+          error: (error, _) => ErrorView(error: error),
+          data: (ids) {
+            if (ids.isEmpty) {
+              return const EmptyState(
+                title: 'No saved houses yet',
+                message: 'Save a house from Browse to keep it here.',
+                icon: Icons.bookmark_border_rounded,
+              );
+            }
+            return houses.when(
+              loading: () => const Padding(
+                padding: EdgeInsets.all(24),
+                child: LoadingView(),
+              ),
+              error: (error, _) => ErrorView(error: error),
+              data: (allHouses) {
+                final saved = allHouses
+                    .where((house) => ids.contains(house.id))
+                    .toList();
+                if (saved.isEmpty) {
+                  return const EmptyState(
+                    title: 'No saved houses available',
+                    message: 'Saved houses may no longer be published.',
+                    icon: Icons.home_work_outlined,
+                  );
+                }
+                return Column(
+                  children: [
+                    for (final house in saved)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: HouseImageCard(
+                          title: house.name,
+                          address: house.address,
+                          imageUrls: house.photoUrls,
+                          showBookmark: true,
+                          isSaved: true,
+                          onBookmarkPressed: () => _setHouseSaved(
+                            context,
+                            ref,
+                            house.id,
+                            false,
+                          ),
+                          onTap: () => context.push(
+                            RouteNames.guestHouse(house.id),
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Future<void> _setHouseSaved(
+    BuildContext context,
+    WidgetRef ref,
+    String houseId,
+    bool isSaved,
+  ) async {
+    final uid = ref.read(currentUserIdProvider);
+    if (uid == null) return;
+    try {
+      await ref
+          .read(savedHouseRepositoryProvider)
+          .setSaved(uid, houseId, isSaved);
+    } catch (_) {
+      if (context.mounted) context.showError('Could not update saved houses.');
+    }
   }
 }

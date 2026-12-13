@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:rentr/app/router/route_names.dart';
 import 'package:rentr/app/theme/theme.dart';
 import 'package:rentr/core/core.dart';
+import 'package:rentr/providers/providers.dart';
 import 'package:rentr/shared/shared.dart';
 
 import '../providers/browse_providers.dart';
@@ -17,6 +18,8 @@ class BrowseHousesScreen extends ConsumerWidget {
     final items = ref.watch(browseItemsProvider);
     final query = ref.watch(browseQueryProvider).trim();
     final filters = ref.watch(browseFiltersProvider);
+    final savedIds =
+        ref.watch(savedHouseIdsProvider).valueOrNull ?? const <String>[];
     final searching = query.isNotEmpty || filters.activeCount > 0;
 
     return ListView(
@@ -93,6 +96,13 @@ class BrowseHousesScreen extends ConsumerWidget {
                               : '${Formatters.count(item.vacantCount, 'room')} vacant · '
                                     'from ${item.fromRate!.peso}',
                           showBookmark: true,
+                          isSaved: savedIds.contains(item.house.id),
+                          onBookmarkPressed: () => _setHouseSaved(
+                            context,
+                            ref,
+                            item.house.id,
+                            !savedIds.contains(item.house.id),
+                          ),
                           onTap: () => context.push(
                             RouteNames.guestHouse(item.house.id),
                           ),
@@ -103,6 +113,29 @@ class BrowseHousesScreen extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  Future<void> _setHouseSaved(
+    BuildContext context,
+    WidgetRef ref,
+    String houseId,
+    bool isSaved,
+  ) async {
+    final uid = ref.read(currentUserIdProvider);
+    if (uid == null) return;
+    try {
+      await ref
+          .read(savedHouseRepositoryProvider)
+          .setSaved(uid, houseId, isSaved);
+      if (!context.mounted) return;
+      context.showSuccess(
+        isSaved ? 'Saved to your list' : 'Removed from saved',
+      );
+    } catch (_) {
+      if (context.mounted) {
+        context.showError('Could not update saved houses.');
+      }
+    }
   }
 
   Future<void> _showFilters(BuildContext context, WidgetRef ref) async {

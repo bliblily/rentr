@@ -16,6 +16,8 @@ class HouseImageCard extends StatelessWidget {
     this.onTap,
     this.onMenuPressed,
     this.showBookmark = false,
+    this.isSaved = false,
+    this.onBookmarkPressed,
     this.height = 178,
   });
 
@@ -30,6 +32,8 @@ class HouseImageCard extends StatelessWidget {
   /// Shows the 3-dot button when set.
   final VoidCallback? onMenuPressed;
   final bool showBookmark;
+  final bool isSaved;
+  final VoidCallback? onBookmarkPressed;
   final double height;
 
   @override
@@ -56,7 +60,12 @@ class HouseImageCard extends StatelessWidget {
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         stops: [0, 0.3, 0.55, 1],
-                        colors: [Color(0x59000000), Color(0x00000000), Color(0x00000000), Color(0xB8000000)],
+                        colors: [
+                          Color(0x59000000),
+                          Color(0x00000000),
+                          Color(0x00000000),
+                          Color(0xB8000000),
+                        ],
                       ),
                     ),
                   ),
@@ -75,20 +84,32 @@ class HouseImageCard extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                              color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600, shadows: shadow),
+                            color: Colors.white,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            shadows: shadow,
+                          ),
                         ),
                         Text(
                           address,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Colors.white, fontSize: 12, shadows: shadow),
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            shadows: shadow,
+                          ),
                         ),
                         if (details != null)
                           Text(
                             details!,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Colors.white, fontSize: 12, shadows: shadow),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              shadows: shadow,
+                            ),
                           ),
                       ],
                     ),
@@ -101,21 +122,34 @@ class HouseImageCard extends StatelessWidget {
                     child: IconButton(
                       tooltip: 'Options for $title',
                       onPressed: onMenuPressed,
-                      icon: const Icon(Icons.more_vert_rounded, color: Colors.white),
+                      icon: const Icon(
+                        Icons.more_vert_rounded,
+                        color: Colors.white,
+                      ),
                     ),
                   )
                 else if (showBookmark)
                   Positioned(
-                    top: 12,
-                    right: 12,
-                    child: Container(
-                      width: 30,
-                      height: 30,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(9),
+                    top: 10,
+                    right: 10,
+                    child: IconButton.outlined(
+                      tooltip: isSaved ? 'Remove saved house' : 'Save house',
+                      onPressed: onBookmarkPressed,
+                      style: IconButton.styleFrom(
+                        foregroundColor: Colors.white,
+                        backgroundColor: Colors.transparent,
+                        side: BorderSide(
+                          color: Colors.white.withValues(alpha: 0.9),
+                        ),
+                        fixedSize: const Size(34, 34),
+                        padding: EdgeInsets.zero,
                       ),
-                      child: const Icon(Icons.bookmark_border_rounded, size: 18, color: AppColors.ink),
+                      icon: Icon(
+                        isSaved
+                            ? Icons.bookmark_rounded
+                            : Icons.bookmark_border_rounded,
+                        size: 18,
+                      ),
                     ),
                   ),
               ],

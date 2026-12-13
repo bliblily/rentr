@@ -89,6 +89,12 @@ final browseFiltersProvider = StateProvider<BrowseFilters>(
   (ref) => const BrowseFilters(),
 );
 
+final savedHouseIdsProvider = StreamProvider.autoDispose<List<String>>((ref) {
+  final uid = ref.watch(currentUserIdProvider);
+  if (uid == null) return Stream.value(const <String>[]);
+  return ref.watch(savedHouseRepositoryProvider).watchSavedHouseIds(uid);
+});
+
 final publishedHousesProvider = StreamProvider.autoDispose<List<BoardingHouse>>(
   (ref) => ref.watch(houseRepositoryProvider).watchPublishedHouses(),
 );

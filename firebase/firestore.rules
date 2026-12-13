@@ -63,6 +63,19 @@ service cloud.firestore {
              .hasAny(['role', 'email', 'createdAt']);
 
       allow delete: if false;
+
+      match /savedHouses/{houseId} {
+        allow read: if authed() && uid() == userId;
+
+        allow create: if authed()
+          && uid() == userId
+          && get(/databases/$(database)/documents/users/$(userId)).data.role == 'tenant'
+          && request.resource.data.keys().hasOnly(['savedAt'])
+          && request.resource.data.savedAt == request.time;
+
+        allow update: if false;
+        allow delete: if authed() && uid() == userId;
+      }
     }
 
     // --------------------------------------------------------------- houses
