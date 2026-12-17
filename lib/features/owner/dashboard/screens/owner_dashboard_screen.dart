@@ -21,7 +21,10 @@ class OwnerDashboardScreen extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(22, 8, 22, 24),
       children: [
-        Text('Hi, $firstName', style: AppTextStyles.screenTitle.copyWith(fontSize: 24)),
+        Text(
+          'Hi, $firstName',
+          style: AppTextStyles.screenTitle.copyWith(fontSize: 24),
+        ),
         const SizedBox(height: 3),
         Text(
           'Here’s what’s happening with your boarding houses today.',
@@ -53,35 +56,14 @@ class OwnerDashboardScreen extends ConsumerWidget {
             ),
           ],
         ),
-        _PlanNote(houseCount: houses.valueOrNull?.length ?? 0),
         const SizedBox(height: 12),
         houses.when(
-          loading: () => const Padding(padding: EdgeInsets.all(24), child: LoadingView()),
+          loading: () =>
+              const Padding(padding: EdgeInsets.all(24), child: LoadingView()),
           error: (e, _) => ErrorView(error: e),
           data: (list) => MyHousesSection(houses: list),
         ),
       ],
-    );
-  }
-}
-
-class _PlanNote extends ConsumerWidget {
-  const _PlanNote({required this.houseCount});
-
-  final int houseCount;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final plan = ref.watch(subscriptionProvider).valueOrNull?.plan;
-    if (plan == null) return const SizedBox.shrink();
-    final limit = plan.isUnlimited ? 'unlimited' : '${plan.maxHouses}';
-    return AppCard(
-      color: AppColors.neutralBg,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      child: Text(
-        'Plan: ${plan.name} · $houseCount of $limit houses',
-        style: AppTextStyles.caption.copyWith(color: AppColors.neutral),
-      ),
     );
   }
 }

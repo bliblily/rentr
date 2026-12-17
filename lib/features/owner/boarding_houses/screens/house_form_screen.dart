@@ -99,8 +99,8 @@ class _HouseFormState extends ConsumerState<_HouseForm> {
             children: [
               const SectionHeader(title: 'Photos'),
               Text(
-                'Up to ${ImageUtils.maxHousePhotos} photos. The first one is the cover. '
-                'Long-press a photo to make it the cover.',
+                'Up to ${ImageUtils.maxHousePhotos} photos. '
+                'The first one is the cover.',
                 style: AppTextStyles.caption,
               ),
               const SizedBox(height: 12),

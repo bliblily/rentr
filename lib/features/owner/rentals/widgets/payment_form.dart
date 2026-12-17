@@ -52,8 +52,7 @@ class _PaymentFormState extends ConsumerState<PaymentForm> {
   static String _plain(num n) => n % 1 == 0 ? '${n.toInt()}' : '$n';
   static num? _parse(String s) => num.tryParse(s.replaceAll(',', '').trim());
 
-  num get _totalDue =>
-      widget.existing?.amountDue ?? widget.tenancy.monthlyRate;
+  num get _totalDue => widget.existing?.amountDue ?? widget.tenancy.monthlyRate;
 
   @override
   void dispose() {
@@ -181,19 +180,34 @@ class _PaymentFormState extends ConsumerState<PaymentForm> {
                 ],
               ),
               const SizedBox(height: 20),
-              AppCard(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text('Monthly rent'),
-                    Text(
-                      t.monthlyRate.peso,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                  ],
+              if (status == PaymentStatus.partial) ...[
+                AppCard(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('Monthly rent'),
+                      Text(
+                        t.monthlyRate.peso,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              gap,
+                gap,
+                AppCard(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text('Partial payment'),
+                      Text(
+                        paid.peso,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ),
+                ),
+                gap,
+              ],
               AppCard(
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -209,11 +223,12 @@ class _PaymentFormState extends ConsumerState<PaymentForm> {
               gap,
               AppTextField(
                 controller: _paid,
-                label: 'Total paid so far (PHP)',
-                hint: '0 if nothing was paid',
+                label: 'Amount (PHP)',
+                hint: 'e.g. 1,000',
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
                 ),
+                onChanged: (_) => setState(() {}),
                 validator: (v) {
                   final n = _parse(v ?? '');
                   return (n == null || n < 0) ? 'Enter 0 or more' : null;
