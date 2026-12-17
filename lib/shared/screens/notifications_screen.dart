@@ -15,7 +15,6 @@ class NotificationsScreen extends ConsumerWidget {
     listenForErrors(context, ref, notificationControllerProvider);
     final notifications = ref.watch(myNotificationsProvider);
     final loading = ref.watch(notificationControllerProvider).isLoading;
-    final prefs = ref.watch(notificationPrefsProvider).valueOrNull;
 
     return Scaffold(
       appBar: AppBar(
@@ -46,38 +45,6 @@ class NotificationsScreen extends ConsumerWidget {
         error: (error, _) => ErrorView(error: error),
         data: (items) => Column(
           children: [
-            if (prefs?.push ?? true)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    onPressed: () async {
-                      final enabled = await NotificationService.enablePush();
-                      if (!context.mounted) return;
-                      if (!enabled) {
-                        context.showError(
-                          'Allow notifications in your device or browser settings to receive push alerts.',
-                        );
-                        return;
-                      }
-                      final current = ref
-                          .read(notificationPrefsProvider)
-                          .valueOrNull;
-                      if (current != null) {
-                        await ref
-                            .read(notificationPrefsProvider.notifier)
-                            .save(current.copyWith(push: true));
-                      }
-                      if (context.mounted) {
-                        context.showSuccess('Push notifications enabled');
-                      }
-                    },
-                    icon: const Icon(Icons.notifications_active_outlined),
-                    label: const Text('Enable push alerts'),
-                  ),
-                ),
-              ),
             Expanded(
               child: items.isEmpty
                   ? const EmptyState(
