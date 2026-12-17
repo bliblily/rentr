@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:rentr/app/router/route_names.dart';
 import 'package:rentr/app/theme/theme.dart';
 import 'package:rentr/core/core.dart';
 import 'package:rentr/models/models.dart';
@@ -46,6 +47,11 @@ class _Body extends ConsumerWidget {
       title: tenancy.tenantName,
       actions: const [
         SheetAction(
+          label: 'Message tenant',
+          value: 'message',
+          icon: Icons.chat_bubble_outline_rounded,
+        ),
+        SheetAction(
           label: 'Edit terms',
           value: 'edit',
           icon: Icons.edit_outlined,
@@ -59,6 +65,11 @@ class _Body extends ConsumerWidget {
       ],
     );
     if (!context.mounted || choice == null) return;
+
+    if (choice == 'message') {
+      context.push(RouteNames.ownerTenancyMessages(tenancy.id));
+      return;
+    }
 
     final controller = ref.read(tenantsControllerProvider.notifier);
     if (choice == 'edit') {

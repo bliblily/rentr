@@ -290,3 +290,4 @@ exports.notifyInquiryParticipants = onDocumentCreated(
     });
   },
 );
+
