@@ -21,7 +21,10 @@ class HouseInfoSection extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('About', style: TextStyle(fontWeight: FontWeight.w600)),
+              const Text(
+                'About',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
               const SizedBox(height: 4),
               Text(house.description),
             ],
@@ -43,12 +46,18 @@ class HouseInfoSection extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('House rules', style: TextStyle(fontWeight: FontWeight.w600)),
+              const Text(
+                'House rules',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
               const SizedBox(height: 6),
               for (final rule in house.ruleLines)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 2),
-                  child: Text('• $rule', style: AppTextStyles.caption.copyWith(fontSize: 13)),
+                  child: Text(
+                    '• $rule',
+                    style: AppTextStyles.caption.copyWith(fontSize: 13),
+                  ),
                 ),
             ],
           ),
