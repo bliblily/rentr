@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200" width="1600" height="1200">
+<rect x="0" y="0" width="1600" height="1200" fill="#d9e2ef"/>
+<rect x="0" y="0" width="560" height="1200" fill="#050505"/>
+<path d="M 300 210 H 380 V 80.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<path d="M 300 900 H 520 V 80.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<path d="M 300 210 H 380 V 122.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<path d="M 300 500 H 450 V 122.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<path d="M 300 900 H 520 V 122.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<path d="M 300 210 H 380 V 164.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<path d="M 300 210 H 380 V 206.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<path d="M 300 210 H 380 V 248.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<path d="M 300 210 H 380 V 290.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<path d="M 300 210 H 380 V 332.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<path d="M 300 210 H 380 V 374.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<path d="M 300 210 H 380 V 416.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<path d="M 300 500 H 450 V 458.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<path d="M 300 500 H 450 V 500.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<path d="M 300 500 H 450 V 542.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<path d="M 300 500 H 450 V 584.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<path d="M 300 500 H 450 V 626.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<path d="M 300 210 H 380 V 668.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<path d="M 300 500 H 450 V 668.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<path d="M 300 900 H 520 V 668.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<path d="M 300 500 H 450 V 710.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<path d="M 300 900 H 520 V 710.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<path d="M 300 900 H 520 V 752.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<path d="M 300 900 H 520 V 794.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<path d="M 300 900 H 520 V 836.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<path d="M 300 900 H 520 V 878.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<path d="M 300 900 H 520 V 920.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<path d="M 300 900 H 520 V 962.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<path d="M 300 900 H 520 V 1004.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<path d="M 300 900 H 520 V 1046.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<path d="M 300 900 H 520 V 1088.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<path d="M 300 900 H 520 V 1130.0 H 980" fill="none" stroke="#8f99a6" stroke-width="1.4"/>
+<rect x="980" y="64" width="380" height="32" rx="16.0" fill="#12233a"/>
+<text x="1170.0" y="80.0" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central">Register Account</text>
+<rect x="980" y="106" width="380" height="32" rx="16.0" fill="#12233a"/>
+<text x="1170.0" y="122.0" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central">Log In Account</text>
+<rect x="980" y="148" width="380" height="32" rx="16.0" fill="#12233a"/>
+<text x="1170.0" y="164.0" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central">Browse &amp; Search Boarding Houses</text>
+<rect x="980" y="190" width="380" height="32" rx="16.0" fill="#12233a"/>
+<text x="1170.0" y="206.0" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central">View House &amp; Room Details</text>
+<rect x="980" y="232" width="380" height="32" rx="16.0" fill="#12233a"/>
+<text x="1170.0" y="248.0" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central">Save Boarding House</text>
+<rect x="980" y="274" width="380" height="32" rx="16.0" fill="#12233a"/>
+<text x="1170.0" y="290.0" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central">Submit Rental Application</text>
+<rect x="980" y="316" width="380" height="32" rx="16.0" fill="#12233a"/>
+<text x="1170.0" y="332.0" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central">Track Application Status</text>
+<rect x="980" y="358" width="380" height="32" rx="16.0" fill="#12233a"/>
+<text x="1170.0" y="374.0" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central">Send Inquiry to Owner</text>
+<rect x="980" y="400" width="380" height="32" rx="16.0" fill="#12233a"/>
+<text x="1170.0" y="416.0" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central">Claim Rental</text>
+<rect x="980" y="442" width="380" height="32" rx="16.0" fill="#12233a"/>
+<text x="1170.0" y="458.0" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central">View Rental Information</text>
+<rect x="980" y="484" width="380" height="32" rx="16.0" fill="#12233a"/>
+<text x="1170.0" y="500.0" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central">Submit Maintenance Request</text>
+<rect x="980" y="526" width="380" height="32" rx="16.0" fill="#12233a"/>
+<text x="1170.0" y="542.0" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central">Track Maintenance Request</text>
+<rect x="980" y="568" width="380" height="32" rx="16.0" fill="#12233a"/>
+<text x="1170.0" y="584.0" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central">View Announcements</text>
+<rect x="980" y="610" width="380" height="32" rx="16.0" fill="#12233a"/>
+<text x="1170.0" y="626.0" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central">View Payment Records</text>
+<rect x="980" y="652" width="380" height="32" rx="16.0" fill="#12233a"/>
+<text x="1170.0" y="668.0" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central">View Notifications</text>
+<rect x="980" y="694" width="380" height="32" rx="16.0" fill="#12233a"/>
+<text x="1170.0" y="710.0" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central">Exchange Messages</text>
+<rect x="980" y="736" width="380" height="32" rx="16.0" fill="#12233a"/>
+<text x="1170.0" y="752.0" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central">View Dashboard</text>
+<rect x="980" y="778" width="380" height="32" rx="16.0" fill="#12233a"/>
+<text x="1170.0" y="794.0" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central">Manage Boarding Houses</text>
+<rect x="980" y="820" width="380" height="32" rx="16.0" fill="#12233a"/>
+<text x="1170.0" y="836.0" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central">Manage Rooms</text>
+<rect x="980" y="862" width="380" height="32" rx="16.0" fill="#12233a"/>
+<text x="1170.0" y="878.0" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central">Manage Tenant Applications</text>
+<rect x="980" y="904" width="380" height="32" rx="16.0" fill="#12233a"/>
+<text x="1170.0" y="920.0" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central">Manage Tenants</text>
+<rect x="980" y="946" width="380" height="32" rx="16.0" fill="#12233a"/>
+<text x="1170.0" y="962.0" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central">Monitor Rental Payments</text>
+<rect x="980" y="988" width="380" height="32" rx="16.0" fill="#12233a"/>
+<text x="1170.0" y="1004.0" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central">Manage Maintenance Requests</text>
+<rect x="980" y="1030" width="380" height="32" rx="16.0" fill="#12233a"/>
+<text x="1170.0" y="1046.0" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central">Manage Announcements</text>
+<rect x="980" y="1072" width="380" height="32" rx="16.0" fill="#12233a"/>
+<text x="1170.0" y="1088.0" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central">Respond to Inquiries</text>
+<rect x="980" y="1114" width="380" height="32" rx="16.0" fill="#12233a"/>
+<text x="1170.0" y="1130.0" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="central">Manage Subscription</text>
+<rect x="80" y="180" width="220" height="60" rx="14" fill="#1a2230" stroke="#3a4556" stroke-width="1.5"/>
+<circle cx="190" cy="196" r="6.5" fill="#ffffff"/>
+<path d="M 178 208 A 12 12 0 0 1 202 208 Z" fill="#ffffff"/>
+<text x="190" y="226" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" text-anchor="middle">Guest Tenant</text>
+<rect x="80" y="470" width="220" height="60" rx="14" fill="#1a2230" stroke="#3a4556" stroke-width="1.5"/>
+<circle cx="190" cy="486" r="6.5" fill="#ffffff"/>
+<path d="M 178 498 A 12 12 0 0 1 202 498 Z" fill="#ffffff"/>
+<text x="190" y="516" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" text-anchor="middle">Confirmed Tenant</text>
+<rect x="80" y="870" width="220" height="60" rx="14" fill="#1a2230" stroke="#3a4556" stroke-width="1.5"/>
+<circle cx="190" cy="886" r="6.5" fill="#ffffff"/>
+<path d="M 178 898 A 12 12 0 0 1 202 898 Z" fill="#ffffff"/>
+<text x="190" y="916" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" text-anchor="middle">Owner</text>
+</svg>
