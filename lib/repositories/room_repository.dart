@@ -65,8 +65,32 @@ class RoomRepository {
     });
   }
 
-  Future<void> update(Room room) =>
-      _rooms(room.houseId).doc(room.id).update(room.toMap());
+  Future<void> update(Room room, {required String ownerId}) async {
+    final roomRef = _rooms(room.houseId).doc(room.id);
+    final previousRoom = await roomRef.get();
+    final previousRate = FirestoreConverters.number(
+      previousRoom.data()?['monthlyRate'],
+    );
+    final rateChanged = previousRate != room.monthlyRate;
+    final activeTenancies = await _db
+        .collection(FirestorePaths.tenancies)
+        .where('houseId', isEqualTo: room.houseId)
+        .where('ownerId', isEqualTo: ownerId)
+        .where('status', isEqualTo: TenancyStatus.active.value)
+        .get();
+    final batch = _db.batch();
+    batch.update(roomRef, room.toMap());
+    for (final tenancy in activeTenancies.docs) {
+      if (FirestoreConverters.string(tenancy.data()['roomId']) == room.id) {
+        final tenancyUpdate = <String, dynamic>{
+          'roomLabel': room.label,
+          if (rateChanged) 'monthlyRate': room.monthlyRate,
+        };
+        batch.update(tenancy.reference, tenancyUpdate);
+      }
+    }
+    await batch.commit();
+  }
 
   Future<void> setStatus(String houseId, String roomId, RoomStatus status) =>
       _rooms(houseId).doc(roomId).update({'status': status.value});

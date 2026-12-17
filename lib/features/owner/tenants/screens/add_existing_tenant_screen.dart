@@ -26,6 +26,7 @@ class _AddExistingTenantScreenState
     extends ConsumerState<AddExistingTenantScreen> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
+  final _email = TextEditingController();
   final _rate = TextEditingController();
   final _deposit = TextEditingController(text: '0');
   DateTime _moveIn = DateTime.now();
@@ -34,7 +35,7 @@ class _AddExistingTenantScreenState
 
   @override
   void dispose() {
-    for (final c in [_name, _rate, _deposit, _moveInText]) {
+    for (final c in [_name, _email, _rate, _deposit, _moveInText]) {
       c.dispose();
     }
     super.dispose();
@@ -69,6 +70,7 @@ class _AddExistingTenantScreenState
           house: house,
           room: room,
           tenantName: _name.text.trim(),
+          tenantEmail: _email.text.trim().toLowerCase(),
           terms: TenancyTerms(
             monthlyRate: num.parse(_rate.text.replaceAll(',', '').trim()),
             dueDay: _moveIn.day,
@@ -77,7 +79,9 @@ class _AddExistingTenantScreenState
           ),
         );
     if (!mounted || !ok) return;
-    context.showSuccess('${_name.text.trim()} added to ${room.label}');
+    context.showSuccess(
+      'Tenant added. Ask them to verify this email and open Claim rental.',
+    );
     context.pop();
   }
 
@@ -131,7 +135,8 @@ class _AddExistingTenantScreenState
           children: [
             Text(
               'For someone who already lives here and does not use Rentr yet. '
-              'They are added to ${house.name} without an account.',
+              'They can create a tenant account with the email below, verify it, '
+              'then claim this rental.',
               style: AppTextStyles.caption,
             ),
             const SizedBox(height: 16),
@@ -140,6 +145,16 @@ class _AddExistingTenantScreenState
               label: 'Tenant name',
               textCapitalization: TextCapitalization.words,
               validator: (v) => Validators.required(v, 'Name'),
+            ),
+            gap,
+            AppTextField(
+              controller: _email,
+              label: 'Tenant email',
+              hint: 'Email they will use to sign up',
+              keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.next,
+              autofillHints: const [AutofillHints.email],
+              validator: Validators.email,
             ),
             gap,
             DropdownField<String>(

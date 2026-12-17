@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:rentr/app/router/route_names.dart';
 import 'package:rentr/core/core.dart';
@@ -7,6 +9,10 @@ class TenancyRepository {
   TenancyRepository(this._db);
 
   final FirebaseFirestore _db;
+
+  /// Tenancy doc ids whose active-tenancy pointer was already written this
+  /// session (see [_ensureActiveTenancyPointer]).
+  final _pointersEnsured = <String>{};
 
   CollectionReference<Map<String, dynamic>> get _col =>
       _db.collection(FirestorePaths.tenancies);
@@ -19,6 +25,11 @@ class TenancyRepository {
       .doc(houseId)
       .collection(FirestorePaths.rooms)
       .doc(roomId);
+
+  DocumentReference<Map<String, dynamic>> _manualTenantClaimRef(String email) =>
+      _db
+          .collection(FirestorePaths.manualTenantClaims)
+          .doc(email.trim().toLowerCase());
 
   /// Stored on the tenancy so security rules can authorize the owner without a lookup.
   Future<String> _ownerOf(String houseId) async {
@@ -35,7 +46,37 @@ class TenancyRepository {
       .where('status', isEqualTo: TenancyStatus.active.value)
       .limit(1)
       .snapshots()
-      .map((s) => s.docs.isEmpty ? null : Tenancy.fromDoc(s.docs.first));
+      .map((s) {
+        final tenancy = s.docs.isEmpty ? null : Tenancy.fromDoc(s.docs.first);
+        if (tenancy != null) {
+          unawaited(_ensureActiveTenancyPointer(tenancy));
+        }
+        return tenancy;
+      });
+
+  /// Manual tenancies keep their `manual-...` doc id after the tenant claims
+  /// them, so security rules cannot find them at the deterministic
+  /// `<tenantId>_<houseId>` path that `isActiveTenant` checks. Writes a
+  /// `users/{uid}/activeTenancies/{houseId}` pointer to the real doc (the
+  /// rules verify it against the tenancy), once per tenancy per session.
+  /// Failures are swallowed so this stays harmless until the rules deploy.
+  Future<void> _ensureActiveTenancyPointer(Tenancy tenancy) async {
+    final expectedId = FirestorePaths.tenancyId(
+      tenancy.tenantId,
+      tenancy.houseId,
+    );
+    if (tenancy.id == expectedId || !_pointersEnsured.add(tenancy.id)) return;
+    try {
+      await _db
+          .collection(FirestorePaths.users)
+          .doc(tenancy.tenantId)
+          .collection(FirestorePaths.activeTenancies)
+          .doc(tenancy.houseId)
+          .set({'tenancyId': tenancy.id, 'houseId': tenancy.houseId});
+    } catch (_) {
+      _pointersEnsured.remove(tenancy.id);
+    }
+  }
 
   Stream<List<Tenancy>> watchActiveForHouse(String houseId, String ownerId) =>
       _col
@@ -183,10 +224,10 @@ class TenancyRepository {
     );
   }
 
-  /// Adds a current tenant who has no Rentr account yet.
-  /// TODO: invite code so they can link their account later.
+  /// Adds a current tenant who can later claim the tenancy with a verified email.
   Future<String> addManualTenant({
     required String tenantName,
+    required String tenantEmail,
     required String houseId,
     required String houseName,
     required String roomId,
@@ -196,10 +237,10 @@ class TenancyRepository {
     num depositAmount = 0,
     DateTime? moveInDate,
   }) async {
-    final room = await _roomRef(houseId, roomId).get();
-    if (!room.exists || Room.fromDoc(room).status != RoomStatus.vacant) {
-      throw const AppException('This room is no longer available.');
-    }
+    final normalizedEmail = tenantEmail.trim().toLowerCase();
+    final ownerId = await _ownerOf(houseId);
+    final roomRef = _roomRef(houseId, roomId);
+    final claimRef = _manualTenantClaimRef(normalizedEmail);
     final tenantId = 'manual-${DateTime.now().microsecondsSinceEpoch}';
     final tenancy = Tenancy(
       id: FirestorePaths.tenancyId(tenantId, houseId),
@@ -210,21 +251,105 @@ class TenancyRepository {
       roomId: roomId,
       roomLabel: roomLabel,
       monthlyRate: monthlyRate,
+      tenantEmail: normalizedEmail,
+      isManual: true,
       dueDay: dueDay,
       depositAmount: depositAmount,
       moveInDate: moveInDate ?? DateTime.now(),
     );
-    final batch = _db.batch();
-    batch.set(_col.doc(tenancy.id), {
-      ...tenancy.toMap(),
-      'ownerId': await _ownerOf(houseId),
-      'createdAt': FieldValue.serverTimestamp(),
+    await _db.runTransaction((transaction) async {
+      final roomSnapshot = await transaction.get(roomRef);
+      if (!roomSnapshot.exists ||
+          Room.fromDoc(roomSnapshot).status != RoomStatus.vacant) {
+        throw const AppException('This room is no longer available.');
+      }
+
+      transaction.set(_col.doc(tenancy.id), {
+        ...tenancy.toMap(),
+        'ownerId': ownerId,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+      transaction.update(roomRef, {'status': RoomStatus.occupied.value});
+      transaction.set(claimRef, {
+        'tenantEmail': normalizedEmail,
+        'tenancyId': tenancy.id,
+        'houseId': houseId,
+        'ownerId': ownerId,
+      });
     });
-    batch.update(_roomRef(houseId, roomId), {
-      'status': RoomStatus.occupied.value,
-    });
-    await batch.commit();
     return tenancy.id;
+  }
+
+  /// Links a verified email account to its matching active manual tenancy.
+  Future<bool> claimManualTenant({
+    required String uid,
+    required String tenantName,
+    required String tenantEmail,
+  }) async {
+    final normalizedEmail = tenantEmail.trim().toLowerCase();
+    final existing = await _col
+        .where('tenantId', isEqualTo: uid)
+        .where('status', isEqualTo: TenancyStatus.active.value)
+        .limit(1)
+        .get();
+    if (existing.docs.isNotEmpty) {
+      throw const AppException('This account already has an active rental.');
+    }
+
+    final claimRef = _manualTenantClaimRef(normalizedEmail);
+    String claimedHouseId = '';
+    String claimedHouseName = '';
+    String claimedRoomLabel = '';
+    final linked = await _db.runTransaction((transaction) async {
+      final claimSnapshot = await transaction.get(claimRef);
+      if (!claimSnapshot.exists) return false;
+      final claim = claimSnapshot.data();
+      if (claim == null || claim['tenantEmail'] != normalizedEmail) {
+        throw const AppException('No active rental matches this email.');
+      }
+
+      final tenancyRef = _col.doc(
+        FirestoreConverters.string(claim['tenancyId']),
+      );
+      final snapshot = await transaction.get(tenancyRef);
+      final data = snapshot.data();
+      if (!snapshot.exists ||
+          data == null ||
+          data['isManual'] != true ||
+          data['status'] != TenancyStatus.active.value ||
+          data['tenantEmail'] != normalizedEmail ||
+          !FirestoreConverters.string(data['tenantId']).startsWith('manual-')) {
+        throw const AppException(
+          'This rental is no longer available to claim.',
+        );
+      }
+      claimedHouseId = FirestoreConverters.string(data['houseId']);
+      claimedHouseName = FirestoreConverters.string(data['houseName']);
+      claimedRoomLabel = FirestoreConverters.string(data['roomLabel']);
+
+      transaction.update(tenancyRef, {
+        'tenantId': uid,
+        'tenantName': tenantName,
+        'claimedAt': FieldValue.serverTimestamp(),
+      });
+      transaction.delete(claimRef);
+      return true;
+    });
+    if (linked) {
+      await InAppNotifier.send(
+        _db,
+        recipientId: uid,
+        type: 'tenancy_update',
+        category: 'rent',
+        title: 'Rental linked',
+        body:
+            'Your rental at $claimedHouseName ($claimedRoomLabel) '
+            'is now linked to this account.',
+        link: RouteNames.tenantHome,
+        houseId: claimedHouseId,
+      );
+    }
+    return linked;
   }
 
   /// Ends the tenancy and frees the room.
@@ -237,6 +362,11 @@ class TenancyRepository {
     batch.update(_roomRef(tenancy.houseId, tenancy.roomId), {
       'status': RoomStatus.vacant.value,
     });
+    if (tenancy.isManual &&
+        tenancy.tenantId.startsWith('manual-') &&
+        tenancy.tenantEmail.isNotEmpty) {
+      batch.delete(_manualTenantClaimRef(tenancy.tenantEmail));
+    }
     await batch.commit();
     await InAppNotifier.send(
       _db,

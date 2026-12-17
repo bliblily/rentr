@@ -37,10 +37,43 @@ service cloud.firestore {
       return /databases/$(database)/documents/tenancies/$(uid() + '_' + houseId);
     }
 
+    function tenancyData(tenancyId) {
+      return get(/databases/$(database)/documents/tenancies/$(tenancyId)).data;
+    }
+
+    // Manual tenancies keep their `manual-...` doc id after being claimed,
+    // so they are not at the deterministic tenancyPath. The app writes a
+    // pointer at users/{uid}/activeTenancies/{houseId} to the real doc;
+    // this verifies that doc belongs to the caller and is still active.
+    function isActiveTenantViaPointer(houseId) {
+      return exists(
+          /databases/$(database)/documents/users/$(uid())/activeTenancies/$(houseId))
+        && exists(
+          /databases/$(database)/documents/tenancies/$(
+            get(/databases/$(database)/documents/users/$(uid())/activeTenancies/$(houseId))
+              .data.tenancyId
+          ))
+        && tenancyData(
+          get(/databases/$(database)/documents/users/$(uid())/activeTenancies/$(houseId))
+            .data.tenancyId
+        ).tenantId == uid()
+        && tenancyData(
+          get(/databases/$(database)/documents/users/$(uid())/activeTenancies/$(houseId))
+            .data.tenancyId
+        ).houseId == houseId
+        && tenancyData(
+          get(/databases/$(database)/documents/users/$(uid())/activeTenancies/$(houseId))
+            .data.tenancyId
+        ).status == 'active';
+    }
+
     function isActiveTenant(houseId) {
       return authed()
-        && exists(tenancyPath(houseId))
-        && get(tenancyPath(houseId)).data.status == 'active';
+        && (
+          (exists(tenancyPath(houseId))
+            && get(tenancyPath(houseId)).data.status == 'active')
+          || isActiveTenantViaPointer(houseId)
+        );
     }
 
     // ---------------------------------------------------------------- users
@@ -74,6 +107,36 @@ service cloud.firestore {
           && request.resource.data.savedAt == request.time;
 
         allow update: if false;
+        allow delete: if authed() && uid() == userId;
+      }
+
+      // Pointer to the tenant's active tenancy doc (see isActiveTenant).
+      // Writes are verified against the tenancy doc they point to, so a
+      // user can only point at their own active tenancy in that house.
+      match /activeTenancies/{houseId} {
+        allow read: if authed() && uid() == userId;
+
+        allow create, update: if authed()
+          && uid() == userId
+          && request.resource.data.keys().hasOnly(['tenancyId', 'houseId'])
+          && request.resource.data.houseId == houseId
+          && request.resource.data.tenancyId is string
+          && get(
+            /databases/$(database)/documents/tenancies/$(
+              request.resource.data.tenancyId
+            )
+          ).data.tenantId == uid()
+          && get(
+            /databases/$(database)/documents/tenancies/$(
+              request.resource.data.tenancyId
+            )
+          ).data.houseId == houseId
+          && get(
+            /databases/$(database)/documents/tenancies/$(
+              request.resource.data.tenancyId
+            )
+          ).data.status == 'active';
+
         allow delete: if authed() && uid() == userId;
       }
     }
@@ -148,8 +211,37 @@ service cloud.firestore {
 
     // ------------------------------------------------------------- tenancies
     match /tenancies/{tenancyId} {
+      function verifiedManualTenantEmail() {
+        return authed()
+          && request.auth.token.email_verified == true
+          && resource.data.isManual == true
+          && resource.data.status == 'active'
+          && resource.data.tenantEmail is string
+          && resource.data.tenantEmail == request.auth.token.email.lower();
+      }
+
+      function canClaimManualTenancy() {
+        return verifiedManualTenantEmail()
+          && resource.data.isManual == true
+          && resource.data.status == 'active'
+          && resource.data.tenantId.matches('^manual-.*$')
+          && get(
+            /databases/$(database)/documents/users/$(uid())
+          ).data.role == 'tenant'
+          && request.resource.data.tenantId == uid()
+          && request.resource.data.tenantName == get(
+            /databases/$(database)/documents/users/$(uid())
+          ).data.name
+          && request.resource.data.claimedAt == request.time
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(
+            ['tenantId', 'tenantName', 'claimedAt']
+          );
+      }
+
       allow read: if authed() && (
-        resource.data.tenantId == uid() || resource.data.ownerId == uid()
+        resource.data.tenantId == uid()
+        || resource.data.ownerId == uid()
+        || verifiedManualTenantEmail()
       );
 
       allow create: if authed()
@@ -157,7 +249,8 @@ service cloud.firestore {
         && request.resource.data.ownerId == uid()
         && tenancyId == request.resource.data.tenantId + '_' + request.resource.data.houseId;
 
-      allow update: if authed() && resource.data.ownerId == uid();
+      allow update: if (authed() && resource.data.ownerId == uid())
+        || canClaimManualTenancy();
 
       allow delete: if false;
 
@@ -190,6 +283,49 @@ service cloud.firestore {
 
         allow update, delete: if false;
       }
+    }
+
+    match /manualTenantClaims/{emailKey} {
+      function verifiedClaimEmail() {
+        return authed()
+          && request.auth.token.email_verified == true
+          && emailKey.lower() == request.auth.token.email.lower();
+      }
+
+      allow get: if verifiedClaimEmail();
+      allow list: if false;
+
+      allow create: if authed()
+        && uid() == request.resource.data.ownerId
+        && isHouseOwner(request.resource.data.houseId)
+        && request.resource.data.keys().hasOnly(
+          ['tenantEmail', 'tenancyId', 'houseId', 'ownerId']
+        )
+        && request.resource.data.tenantEmail is string
+        && emailKey == request.resource.data.tenantEmail.lower()
+        && getAfter(
+          /databases/$(database)/documents/tenancies/$(request.resource.data.tenancyId)
+        ).data.ownerId == uid()
+        && getAfter(
+          /databases/$(database)/documents/tenancies/$(request.resource.data.tenancyId)
+        ).data.tenantEmail == request.resource.data.tenantEmail
+        && getAfter(
+          /databases/$(database)/documents/tenancies/$(request.resource.data.tenancyId)
+        ).data.isManual == true
+        && getAfter(
+          /databases/$(database)/documents/tenancies/$(request.resource.data.tenancyId)
+        ).data.status == 'active'
+        && getAfter(
+          /databases/$(database)/documents/tenancies/$(request.resource.data.tenancyId)
+        ).data.tenantId.matches('^manual-.*$');
+
+      allow update: if false;
+
+      allow delete: if (authed() && resource.data.ownerId == uid())
+        || (verifiedClaimEmail()
+          && getAfter(
+            /databases/$(database)/documents/tenancies/$(resource.data.tenancyId)
+          ).data.tenantId == uid());
     }
 
     // -------------------------------------------------------------- payments

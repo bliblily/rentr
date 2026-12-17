@@ -33,40 +33,52 @@ class RoomDraft {
 class RoomFormController extends ActionNotifier {
   /// Uploads new photos to Cloudinary, then creates or updates the room.
   Future<bool> save(RoomDraft draft) => run(() async {
-        final repo = ref.read(roomRepositoryProvider);
-        final id = draft.id ?? repo.newId(draft.houseId);
-        final photoUrls = await ref
-            .read(cloudinaryServiceProvider)
-            .resolvePhotos(draft.photos, folder: CloudinaryFolders.room(draft.houseId, id));
-
-        final room = Room(
-          id: id,
-          houseId: draft.houseId,
-          label: draft.label,
-          type: draft.type,
-          monthlyRate: draft.monthlyRate,
-          status: draft.status,
-          capacity: draft.capacity,
-          description: draft.description,
-          amenities: draft.amenities,
-          photoUrls: photoUrls,
+    final repo = ref.read(roomRepositoryProvider);
+    final id = draft.id ?? repo.newId(draft.houseId);
+    final photoUrls = await ref
+        .read(cloudinaryServiceProvider)
+        .resolvePhotos(
+          draft.photos,
+          folder: CloudinaryFolders.room(draft.houseId, id),
         );
-        if (draft.id == null) {
-          await repo.create(room);
-        } else {
-          await repo.update(room);
-        }
-      });
 
-  Future<bool> setStatus(Room room, RoomStatus status) =>
-      run(() => ref.read(roomRepositoryProvider).setStatus(room.houseId, room.id, status));
+    final room = Room(
+      id: id,
+      houseId: draft.houseId,
+      label: draft.label,
+      type: draft.type,
+      monthlyRate: draft.monthlyRate,
+      status: draft.status,
+      capacity: draft.capacity,
+      description: draft.description,
+      amenities: draft.amenities,
+      photoUrls: photoUrls,
+    );
+    if (draft.id == null) {
+      await repo.create(room);
+    } else {
+      final ownerId = ref.read(currentUserIdProvider);
+      if (ownerId == null) {
+        throw const AppException('Please sign in again.');
+      }
+      await repo.update(room, ownerId: ownerId);
+    }
+  });
+
+  Future<bool> setStatus(Room room, RoomStatus status) => run(
+    () => ref
+        .read(roomRepositoryProvider)
+        .setStatus(room.houseId, room.id, status),
+  );
 
   Future<bool> delete(Room room) => run(() async {
-        if (room.isOccupied) {
-          throw const AppException('End the tenancy before deleting an occupied room.');
-        }
-        await ref.read(roomRepositoryProvider).delete(room.houseId, room.id);
-      });
+    if (room.isOccupied) {
+      throw const AppException(
+        'End the tenancy before deleting an occupied room.',
+      );
+    }
+    await ref.read(roomRepositoryProvider).delete(room.houseId, room.id);
+  });
 }
 
 final roomFormControllerProvider =

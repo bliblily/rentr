@@ -27,10 +27,19 @@ class AuthRepository {
     required String password,
     required UserRole role,
   }) async {
-    final cred = await _auth.createUserWithEmailAndPassword(email: email.trim(), password: password);
+    final normalizedEmail = email.trim().toLowerCase();
+    final cred = await _auth.createUserWithEmailAndPassword(
+      email: normalizedEmail,
+      password: password,
+    );
     final user = cred.user!;
     await user.updateDisplayName(name);
-    await createProfile(uid: user.uid, name: name, email: email.trim(), role: role);
+    await createProfile(
+      uid: user.uid,
+      name: name,
+      email: normalizedEmail,
+      role: role,
+    );
   }
 
   /// Also used after social sign-in, once a new user has chosen a role.
@@ -40,20 +49,20 @@ class AuthRepository {
     required String email,
     required UserRole role,
     String? photoUrl,
-  }) =>
-      _db.collection(FirestorePaths.users).doc(uid).set({
-        'name': name,
-        'email': email,
-        'role': role.value,
-        'phone': null,
-        'photoUrl': photoUrl,
-        'createdAt': FieldValue.serverTimestamp(),
-      });
+  }) => _db.collection(FirestorePaths.users).doc(uid).set({
+    'name': name,
+    'email': email,
+    'role': role.value,
+    'phone': null,
+    'photoUrl': photoUrl,
+    'createdAt': FieldValue.serverTimestamp(),
+  });
 
   Future<bool> profileExists(String uid) async =>
       (await _db.collection(FirestorePaths.users).doc(uid).get()).exists;
 
-  Future<void> sendPasswordReset(String email) => _auth.sendPasswordResetEmail(email: email.trim());
+  Future<void> sendPasswordReset(String email) =>
+      _auth.sendPasswordResetEmail(email: email.trim());
 
   Future<void> signOut() => _auth.signOut();
 }

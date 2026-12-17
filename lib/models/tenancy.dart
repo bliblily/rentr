@@ -14,6 +14,8 @@ class Tenancy {
     required this.roomId,
     required this.roomLabel,
     required this.monthlyRate,
+    this.tenantEmail = '',
+    this.isManual = false,
     this.ownerId = '',
     this.dueDay = 5,
     this.depositAmount = 0,
@@ -28,9 +30,11 @@ class Tenancy {
   final String houseName;
   final String roomId;
   final String roomLabel;
+  final String tenantEmail;
+  final bool isManual;
   final String ownerId;
 
-  /// Rate agreed at move-in (kept even if the room rate changes later).
+  /// Current rent for the active tenancy; room edits update this amount.
   final num monthlyRate;
 
   /// Day of the month rent is due (1 to 31).
@@ -69,6 +73,8 @@ class Tenancy {
       roomId: FirestoreConverters.string(m['roomId']),
       roomLabel: FirestoreConverters.string(m['roomLabel']),
       monthlyRate: FirestoreConverters.number(m['monthlyRate']),
+      tenantEmail: FirestoreConverters.string(m['tenantEmail']),
+      isManual: m['isManual'] as bool? ?? false,
       ownerId: FirestoreConverters.string(m['ownerId']),
       dueDay: FirestoreConverters.number(m['dueDay'], 5).toInt(),
       depositAmount: FirestoreConverters.number(m['depositAmount']),
@@ -85,6 +91,8 @@ class Tenancy {
     'roomId': roomId,
     'roomLabel': roomLabel,
     'monthlyRate': monthlyRate,
+    'tenantEmail': tenantEmail,
+    'isManual': isManual,
     'dueDay': dueDay,
     'depositAmount': depositAmount,
     'moveInDate': FirestoreConverters.timestamp(moveInDate),
