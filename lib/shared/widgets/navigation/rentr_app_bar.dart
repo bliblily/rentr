@@ -36,10 +36,10 @@ class RentrAppBar extends ConsumerWidget implements PreferredSizeWidget {
         children: [
           SvgPicture.asset(
             'assets/images/rentr_logo.svg',
-            width: 25,
-            height: 25,
+            width: 30,
+            height: 30,
           ),
-          const SizedBox(width: 7),
+          const SizedBox(width: 8),
           Text('Rentr', style: AppTextStyles.logo(size: 24)),
         ],
       ),

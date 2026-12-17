@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:rentr/app/theme/theme.dart';
 
+/// Splash logo mark and wordmark share this width.
+const _splashLogoWidth = 120.0;
+
 /// Shown while the app works out where to go (session and profile loading).
 class SplashScreen extends StatelessWidget {
   const SplashScreen({super.key});
@@ -29,11 +32,20 @@ class SplashScreen extends StatelessWidget {
                   children: [
                     SvgPicture.asset(
                       'assets/images/rentr_logo.svg',
-                      width: 42,
-                      height: 40,
+                      width: _splashLogoWidth,
+                      height: _splashLogoWidth,
                     ),
                     const SizedBox(height: 6),
-                    Text('Rentr', style: AppTextStyles.logo(size: 30)),
+                    SizedBox(
+                      width: _splashLogoWidth,
+                      child: FittedBox(
+                        fit: BoxFit.fitWidth,
+                        child: Text(
+                          'Rentr',
+                          style: AppTextStyles.logo(size: 48),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
