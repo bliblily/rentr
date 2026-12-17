@@ -17,11 +17,19 @@ class TenantHouseDetailsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return ref.watch(tenantHouseProvider(houseId)).when(
+    return ref
+        .watch(tenantHouseProvider(houseId))
+        .when(
           loading: () => const Scaffold(body: LoadingView()),
-          error: (e, _) => Scaffold(appBar: AppBar(), body: ErrorView(error: e)),
+          error: (e, _) => Scaffold(
+            appBar: AppBar(),
+            body: ErrorView(error: e),
+          ),
           data: (house) => house == null
-              ? Scaffold(appBar: AppBar(), body: const EmptyState(title: 'House not found'))
+              ? Scaffold(
+                  appBar: AppBar(),
+                  body: const EmptyState(title: 'House not found'),
+                )
               : _Body(house: house),
         );
   }
@@ -47,7 +55,10 @@ class _Body extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(house.name, style: AppTextStyles.screenTitle.copyWith(fontSize: 22)),
+                Text(
+                  house.name,
+                  style: AppTextStyles.screenTitle.copyWith(fontSize: 22),
+                ),
                 Text(house.address, style: AppTextStyles.caption),
                 const SizedBox(height: 16),
                 HouseInfoSection(house: house),
@@ -55,13 +66,16 @@ class _Body extends ConsumerWidget {
                 SecondaryButton(
                   label: 'Ask the owner a question',
                   icon: Icons.question_answer_outlined,
-                  onPressed: () => context.push(RouteNames.guestInquiry(house.id)),
+                  onPressed: () =>
+                      context.push(RouteNames.guestInquiry(house.id)),
                 ),
                 const SizedBox(height: 24),
                 const SectionHeader(title: 'Available rooms'),
                 rooms.when(
-                  loading: () =>
-                      const Padding(padding: EdgeInsets.all(24), child: LoadingView()),
+                  loading: () => const Padding(
+                    padding: EdgeInsets.all(24),
+                    child: LoadingView(),
+                  ),
                   error: (e, _) => ErrorView(error: e),
                   data: (list) => list.isEmpty
                       ? const EmptyState(
@@ -75,11 +89,17 @@ class _Body extends ConsumerWidget {
                                 padding: const EdgeInsets.only(bottom: 12),
                                 child: RoomCard(
                                   room: room,
+                                  showPhoto: true,
+                                  fallbackImageUrls: house.photoUrls,
                                   trailing: pending.contains(room.id)
-                                      ? const StatusBadge('Pending', tone: BadgeTone.warning)
+                                      ? const StatusBadge(
+                                          'Pending',
+                                          tone: BadgeTone.warning,
+                                        )
                                       : const Icon(Icons.chevron_right_rounded),
-                                  onTap: () =>
-                                      context.push(RouteNames.guestRoom(house.id, room.id)),
+                                  onTap: () => context.push(
+                                    RouteNames.guestRoom(house.id, room.id),
+                                  ),
                                 ),
                               ),
                           ],

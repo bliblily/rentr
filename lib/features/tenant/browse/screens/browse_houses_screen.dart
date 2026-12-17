@@ -33,11 +33,6 @@ class BrowseHousesScreen extends ConsumerWidget {
           firstName == null ? 'Hi there' : 'Hi, $firstName',
           style: AppTextStyles.screenTitle.copyWith(fontSize: 24),
         ),
-        const SizedBox(height: 3),
-        Text(
-          'Find a boarding house that feels like home.',
-          style: AppTextStyles.caption.copyWith(fontSize: 14),
-        ),
         const SizedBox(height: 16),
         SearchPillField(
           value: query,
@@ -72,15 +67,6 @@ class BrowseHousesScreen extends ConsumerWidget {
           ],
         ),
         const SizedBox(height: 8),
-        const AppCard(
-          color: AppColors.neutralBg,
-          padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          child: Text(
-            AppStrings.lockedFeaturesNotice,
-            style: TextStyle(fontSize: 12.5, color: AppColors.neutral),
-          ),
-        ),
-        const SizedBox(height: 16),
         items.when(
           loading: () =>
               const Padding(padding: EdgeInsets.all(24), child: LoadingView()),
@@ -498,6 +484,7 @@ class _FiltersSheetState extends State<_FiltersSheet> {
                       label: Text(option.label),
                       selected: _availability == option,
                       onSelected: (_) => setState(() => _availability = option),
+                      shape: const StadiumBorder(),
                       selectedColor: AppColors.ink,
                       labelStyle: TextStyle(
                         color: _availability == option
@@ -532,6 +519,7 @@ class _FiltersSheetState extends State<_FiltersSheet> {
                           _types.add(type);
                         }
                       }),
+                      shape: const StadiumBorder(),
                       selectedColor: AppColors.ink,
                       checkmarkColor: Colors.white,
                       labelStyle: TextStyle(
@@ -575,41 +563,9 @@ class _FiltersSheetState extends State<_FiltersSheet> {
               const SizedBox(height: 10),
               const _FilterLabel('Amenities'),
               const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final amenity in Amenities.all)
-                    FilterChip(
-                      label: Text(amenity),
-                      selected: _amenities.contains(amenity),
-                      onSelected: (_) => setState(() {
-                        if (_amenities.contains(amenity)) {
-                          _amenities.remove(amenity);
-                        } else {
-                          _amenities.add(amenity);
-                        }
-                      }),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(
-                          AppSpacing.radiusPill,
-                        ),
-                      ),
-                      selectedColor: AppColors.ink,
-                      checkmarkColor: Colors.white,
-                      labelStyle: TextStyle(
-                        color: _amenities.contains(amenity)
-                            ? Colors.white
-                            : AppColors.ink,
-                      ),
-                      backgroundColor: AppColors.surface,
-                      side: BorderSide(
-                        color: _amenities.contains(amenity)
-                            ? AppColors.ink
-                            : AppColors.line,
-                      ),
-                    ),
-                ],
+              AmenityChipSelector(
+                selected: _amenities.toList(),
+                onChanged: (next) => setState(() => _amenities = next.toSet()),
               ),
               const SizedBox(height: 20),
               SizedBox(

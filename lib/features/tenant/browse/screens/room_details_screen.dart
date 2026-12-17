@@ -104,7 +104,7 @@ class _Body extends ConsumerWidget {
                     const SizedBox(width: 16),
                     _Fact(
                       icon: Icons.people_outline_rounded,
-                      text: 'Up to ${Formatters.count(room.capacity, 'person').replaceFirst('${room.capacity} ', '')}',
+                      text: 'Up to ${Formatters.count(room.capacity, 'person')}',
                     ),
                   ],
                 ),
